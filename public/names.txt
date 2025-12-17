@@ -1,0 +1,30 @@
+1a.html
+2a.html
+3a.html
+4a.txt
+5a.html
+6a.txt
+7a.js
+8a.html
+9a.html
+10a.js
+11a.html
+12a.html
+
+1b.js
+2b.js
+3b.js
+4b.js
+5b.js
+6b.js
+7b.js
+8b.js
+9b.js
+10b.js
+11b.js
+12b.js
+
+
+// npm init -y
+// npm install express mongoose
+// node fileName.js
