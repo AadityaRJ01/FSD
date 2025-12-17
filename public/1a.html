@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Translate Text</title>
+</head>
+<body>
+
+<h2>Text Translator</h2>
+
+<input type="text" id="inputText" placeholder="Enter text">
+<button onclick="translateText()">Translate</button>
+
+<br><br>
+
+<textarea id="outputText" rows="4" cols="30" placeholder="Result"></textarea>
+
+<script>
+function trnslate(text) {
+  let result = "";
+  let vowels = "aeiouAEIOU";
+
+  for (let i = 0; i < text.length; i++) {
+    let ch = text[i];
+    if (ch.match(/[a-zA-Z]/) && !vowels.includes(ch)) {
+      result += ch + "o" + ch;
+    } else {
+      result += ch;
+    }
+  }
+  return result;
+}
+
+function translateText() {
+  const input = document.getElementById("inputText").value;
+  document.getElementById("outputText").value = trnslate(input);
+}
+</script>
+
+</body>
+</html>

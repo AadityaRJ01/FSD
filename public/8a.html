@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Vowel Count</title>
+</head>
+<body>
+
+<h2>Vowel Count Program</h2>
+
+<input type="text" id="inputString" placeholder="Enter a string" size="40">
+<br><br>
+<button onclick="vowelCount()">Count Vowels</button>
+
+<p id="result"></p>
+
+<script>
+    function vowelCount() {
+        let str = document.getElementById("inputString").value.toLowerCase();
+
+        let a = 0, e = 0, i = 0, o = 0, u = 0;
+
+        for (let ch of str) {
+            if (ch === 'a') a++;
+            else if (ch === 'e') e++;
+            else if (ch === 'i') i++;
+            else if (ch === 'o') o++;
+            else if (ch === 'u') u++;
+        }
+
+        document.getElementById("result").innerHTML =
+            "a: " + a + "<br>" +
+            "e: " + e + "<br>" +
+            "i: " + i + "<br>" +
+            "o: " + o + "<br>" +
+            "u: " + u;
+    }
+</script>
+
+</body>
+</html>

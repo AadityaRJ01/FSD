@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>notBad Function</title>
+</head>
+<body>
+
+<h2>notBad JavaScript Function (User Input)</h2>
+
+<input type="text" id="userInput" placeholder="Enter a sentence" size="40">
+<br><br>
+<button onclick="checkSentence()">Check</button>
+
+<p id="output"></p>
+
+<script>
+    function notBad(str) {
+        let notIndex = str.indexOf("not");
+        let badIndex = str.indexOf("bad");
+
+        if (notIndex !== -1 && badIndex !== -1 && badIndex > notIndex) {
+            return str.substring(0, notIndex) + "good" + str.substring(badIndex + 3);
+        }
+
+        return str;
+    }
+
+    function checkSentence() {
+        let input = document.getElementById("userInput").value;
+        let result = notBad(input);
+        document.getElementById("output").innerHTML = "Result: " + result;
+    }
+</script>
+
+</body>
+</html>

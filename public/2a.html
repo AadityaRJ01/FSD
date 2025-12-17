@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Month Number to Month Name</title>
+</head>
+<body>
+
+<h3>Month Converter using Closure</h3>
+
+<input type="text" id="monthNum" placeholder="Enter month number">
+<br><br>
+<input type="text" id="monthName" placeholder="Month Name" readonly>
+<br><br>
+
+<button onclick="convertMonth()">Convert</button>
+
+<script>
+    // Closure function
+    function monthConverter() {
+        const months = [
+            "January", "February", "March", "April",
+            "May", "June", "July", "August",
+            "September", "October", "November", "December"
+        ];
+
+        return function (num) {
+            // Check for non-number
+            if (isNaN(num)) {
+                return "Bad Number";
+            }
+
+            // Remove decimal part
+            num = Math.floor(num);
+
+            // Check range
+            if (num < 1 || num > 12) {
+                return "Bad Number";
+            }
+
+            return months[num - 1];
+        };
+    }
+
+    // Create closure instance
+    const getMonthName = monthConverter();
+
+    function convertMonth() {
+        let input = document.getElementById("monthNum").value;
+        let result = getMonthName(Number(input));
+        document.getElementById("monthName").value = result;
+    }
+</script>
+
+</body>
+</html>
