@@ -1,0 +1,104 @@
+// index.html
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Product Management</title>
+</head>
+<body>
+
+<h2>Add Product</h2>
+
+<form action="/add" method="post">
+    Product ID:
+    <input type="text" name="product_id" required><br><br>
+
+    Name:
+    <input type="text" name="name" required><br><br>
+
+    Price:
+    <input type="number" name="price" required><br><br>
+
+    Discount (%):
+    <input type="number" name="discount" required><br><br>
+
+    Stock:
+    <input type="number" name="stock" required><br><br>
+
+    <button type="submit">Add Product</button>
+</form>
+
+<br>
+<a href="/cheap">Show Products (Final Price < 1000)</a>
+
+</body>
+</html>
+
+
+// server.js
+
+const express = require("express");
+const path = require("path");
+const { MongoClient } = require("mongodb");
+
+const app = express();
+app.use(express.urlencoded({ extended: true }));
+
+// MongoDB connection
+const client = new MongoClient("mongodb://127.0.0.1:27017");
+let products;
+
+async function connectDB() {
+    await client.connect();
+    const db = client.db("ProductDB");
+    products = db.collection("products");
+    console.log("MongoDB connected");
+}
+connectDB();
+
+// Home page
+app.get("/", (req, res) => {
+    res.sendFile(path.join(__dirname, "index.html"));
+});
+
+// Insert product
+app.post("/add", async (req, res) => {
+    const price = Number(req.body.price);
+    const discount = Number(req.body.discount);
+
+    const final_price = price - (price * discount / 100);
+
+    await products.insertOne({
+        product_id: req.body.product_id,
+        name: req.body.name,
+        price: price,
+        discount: discount,
+        stock: Number(req.body.stock),
+        final_price: final_price
+    });
+
+    res.redirect("/cheap");
+});
+
+// GET: products with Final_Price < 1000
+app.get("/cheap", async (req, res) => {
+    const data = await products.find({ final_price: { $lt: 1000 } }).toArray();
+
+    let html = `<h2>Products with Final Price < 1000</h2><ul>`;
+
+    data.forEach(p => {
+        html += `<li>
+            ${p.product_id} | ${p.name} | 
+            Price: ${p.price} | Discount: ${p.discount}% |
+            Final Price: ${p.final_price} | Stock: ${p.stock}
+        </li>`;
+    });
+
+    html += `</ul><br><a href="/">Back</a>`;
+    res.send(html);
+});
+
+// Server
+app.listen(3000, () => {
+    console.log("Server running at http://localhost:3000");
+});

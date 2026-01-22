@@ -2,33 +2,58 @@
 <html>
 <body>
 
-<h4>Stack</h4>
-<input id="s">
-<button onclick="S.push(s.value)">Push</button>
-<button onclick="S.pop()">Pop</button>
-<p id="sd"></p>
+<h3>Stack and Queue using Modules</h3>
 
-<h4>Queue</h4>
-<input id="q">
-<button onclick="Q.enq(q.value)">Enqueue</button>
-<button onclick="Q.deq()">Dequeue</button>
-<p id="qd"></p>
+<input type="number" id="val" placeholder="Enter value">
+<br><br>
+
+<button onclick="stack.push()">Stack Push</button>
+<button onclick="stack.pop()">Stack Pop</button>
+<br><br>
+
+<button onclick="queue.enqueue()">Queue Enqueue</button>
+<button onclick="queue.dequeue()">Queue Dequeue</button>
+
+<p id="out"></p>
+<p id="out1"></p>
 
 <script>
-const S = (() => {
-  let a = [];
-  return {
-    push:x => (a.push(x), sd.innerText = a),
-    pop:() => (a.pop(), sd.innerText = a)
-  };
+/* -------- Stack Module -------- */
+const stack = (function () {
+    let items = [];   // private array
+
+    return {
+        push: function () {
+            let v = document.getElementById("val").value;
+            items.push(v);
+            document.getElementById("out").innerHTML =
+                "Stack: " + items;
+        },
+        pop: function () {
+            items.pop();
+            document.getElementById("out").innerHTML =
+                "Stack: " + items;
+        }
+    };
 })();
 
-const Q = (() => {
-  let a = [];
-  return {
-    enq:x => (a.push(x), qd.innerText = a),
-    deq:() => (a.shift(), qd.innerText = a)
-  };
+/* -------- Queue Module -------- */
+const queue = (function () {
+    let items = [];   // private array
+
+    return {
+        enqueue: function () {
+            let v = document.getElementById("val").value;
+            items.push(v);
+            document.getElementById("out1").innerHTML =
+                "Queue: " + items;
+        },
+        dequeue: function () {
+            items.shift();
+            document.getElementById("out1").innerHTML =
+                "Queue: " + items;
+        }
+    };
 })();
 </script>
 

@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=\, initial-scale=1.0">
+    <title>React test</title>
+    <script src="react.development.js"></script>
+    <script src="react-dom.development.js"></script>
+    <script src="babel.min.js"></script>
+</head>
+<body>
+    <div id ="root"></div>
+    <script type="text/babel">
+        function Employee(){
+            const [name,setName] = React.useState("Ravi");
+            const [address,setAddress] = React.useState("Bangalore");
+            const company = "ABC Pvt";
+        
+            function changeDetails(){
+                setName("Guru");
+                setAddress("Hubbali")
+            }
+
+            return(
+                <div>
+                    <h2>Employee Details</h2>
+                    <p>Name: {name}</p>
+                    <p>Address: {address}</p>
+                    <p>Company :{company}</p>
+                    <button onClick = {changeDetails}>CHANGE</button>
+                </div>
+            );
+        }
+        
+        ReactDOM.render(<Employee />, document.getElementById("root")); 
+
+    </script>
+</body>
+</html>

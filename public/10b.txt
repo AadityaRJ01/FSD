@@ -1,0 +1,98 @@
+// index.html
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Startup Ideas Portal</title>
+</head>
+<body>
+
+<h2>Submit Startup Idea</h2>
+
+<form action="/add" method="post">
+    ID:
+    <input type="text" name="id" required><br><br>
+
+    Team Name:
+    <input type="text" name="team_name" required><br><br>
+
+    Title:
+    <input type="text" name="title" required><br><br>
+
+    Domain:
+    <input type="text" name="domain" required><br><br>
+
+    Funding Required (₹):
+    <input type="number" name="funding_required" required><br><br>
+
+    <button type="submit">Submit</button>
+</form>
+
+<br>
+<a href="/edtech">Show EdTech Ideas (Funding > ₹5 Lakhs)</a>
+
+</body>
+</html>
+
+// server.js
+const express = require("express");
+const path = require("path");
+const { MongoClient } = require("mongodb");
+
+const app = express();
+app.use(express.urlencoded({ extended: true }));
+
+// MongoDB connection
+const client = new MongoClient("mongodb://127.0.0.1:27017");
+let startups;
+
+async function connectDB() {
+    await client.connect();
+    const db = client.db("StartupDB");
+    startups = db.collection("ideas");
+    console.log("MongoDB connected");
+}
+connectDB();
+
+// Home page
+app.get("/", (req, res) => {
+    res.sendFile(path.join(__dirname, "index.html"));
+});
+
+// Insert startup idea
+app.post("/add", async (req, res) => {
+    await startups.insertOne({
+        id: req.body.id,
+        team_name: req.body.team_name,
+        title: req.body.title,
+        domain: req.body.domain,
+        funding_required: Number(req.body.funding_required)
+    });
+
+    res.redirect("/edtech");
+});
+
+// GET: display EdTech ideas with funding > 5 lakhs
+app.get("/edtech", async (req, res) => {
+    const data = await startups.find({
+        domain: "EdTech",
+        funding_required: { $gt: 50000 }
+    }).toArray();
+
+    let html = `<h2>EdTech Startup Ideas (Funding > ₹5 Lakhs)</h2><ul>`;
+
+    data.forEach(s => {
+        html += `<li>
+            ID: ${s.id} | Team: ${s.team_name} | 
+            Title: ${s.title} | Funding: ₹${s.funding_required}
+        </li>`;
+    });
+
+    html += `</ul><br><a href="/">Back</a>`;
+    res.send(html);
+});
+
+// Server
+app.listen(3000, () => {
+    console.log("Server running at http://localhost:3000");
+});

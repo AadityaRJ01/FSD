@@ -1,40 +1,32 @@
 <!DOCTYPE html>
 <html>
-<head>
-  <title>Translate Text</title>
-</head>
 <body>
+    <h1>translater</h1>
+    <input type="text" id="txt">
+    <button onclick="run()">Translate</button>
+    <p id="out"></p>
 
-<h2>Text Translator</h2>
+    <script>
+        function translator(str){
+            let res = ""
+            let c = "bcdefghjklmnpqrstvwxyz"
 
-<input type="text" id="inputText" placeholder="Enter text">
-<button onclick="translateText()">Translate</button>
+            for(let i = 0; i < str.length; i++){
+                if(c.includes(str[i].toLowerCase())){
+                    res += str[i] + "o" + str[i];
+                }else{
+                    res += str[i];
+                }
+            }
 
-<br><br>
+            return res;
+        }
 
-<textarea id="outputText" rows="4" cols="30" placeholder="Result"></textarea>
-
-<script>
-function trnslate(text) {
-  let result = "";
-  let vowels = "aeiouAEIOU";
-
-  for (let i = 0; i < text.length; i++) {
-    let ch = text[i];
-    if (ch.match(/[a-zA-Z]/) && !vowels.includes(ch)) {
-      result += ch + "o" + ch;
-    } else {
-      result += ch;
-    }
-  }
-  return result;
-}
-
-function translateText() {
-  const input = document.getElementById("inputText").value;
-  document.getElementById("outputText").value = trnslate(input);
-}
-</script>
+        function run(){
+            let input = document.getElementById("txt").value;
+            document.getElementById("out").innerHTML = translator(input);
+        }
+    </script>
 
 </body>
 </html>

@@ -1,0 +1,101 @@
+// index.html
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Employee Form</title>
+</head>
+<body>
+
+<h2>Enter Employee Details</h2>
+
+<form action="/add" method="post">
+    Name:
+    <input type="text" name="emp_name" required><br><br>
+
+    Email:
+    <input type="email" name="email" required><br><br>
+
+    Phone:
+    <input type="text" name="phone" required><br><br>
+
+    Hire Date:
+    <input type="date" name="hire_date" required><br><br>
+
+    Job Title:
+    <input type="text" name="job_title" required><br><br>
+
+    Salary:
+    <input type="number" name="salary" required><br><br>
+
+    <button type="submit">Submit</button>
+</form>
+
+<br>
+<a href="/show">Show Employees (Salary > 50000)</a>
+
+</body>
+</html>
+
+
+// server.js
+
+const express = require("express");
+const path = require("path");
+const { MongoClient } = require("mongodb");
+
+const app = express();
+app.use(express.urlencoded({ extended: true }));
+
+// MongoDB connection
+const client = new MongoClient("mongodb://127.0.0.1:27017");
+let employee;
+
+async function connectDB() {
+    await client.connect();
+    const db = client.db("HR");          // Database: HR
+    employee = db.collection("employees"); // Collection: employees
+    console.log("MongoDB connected");
+}
+connectDB();
+
+// Home page
+app.get("/", (req, res) => {
+    res.sendFile(path.join(__dirname, "index.html"));
+});
+
+// Insert employee data
+app.post("/add", async (req, res) => {
+    await employee.insertOne({
+        emp_name: req.body.emp_name,
+        email: req.body.email,
+        phone: req.body.phone,
+        hire_date: req.body.hire_date,
+        job_title: req.body.job_title,
+        salary: Number(req.body.salary)
+    });
+
+    res.redirect("/show");
+});
+
+// Show employees with salary > 50000
+app.get("/show", async (req, res) => {
+    const data = await employee.find({ salary: { $gt: 50000 } }).toArray();
+
+    let html = `<h2>Employees with Salary > 50000</h2><ul>`;
+
+    data.forEach(e => {
+        html += `<li>
+            ${e.emp_name} | ${e.email} | ${e.phone} | 
+            ${e.hire_date} | ${e.job_title} | ${e.salary}
+        </li>`;
+    });
+
+    html += `</ul><br><a href="/">Back</a>`;
+    res.send(html);
+});
+
+// Server
+app.listen(3000, () => {
+    console.log("Server running at http://localhost:3000");
+});

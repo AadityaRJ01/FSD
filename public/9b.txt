@@ -1,0 +1,89 @@
+// index.html
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Student Details</title>
+</head>
+<body>
+
+<h2>Enter Student Details</h2>
+
+<form action="/add" method="post">
+    User Name:
+    <input type="text" name="user_name" required><br><br>
+
+    Branch:
+    <input type="text" name="branch" required><br><br>
+
+    Semester:
+    <input type="number" name="semester" required><br><br>
+
+    <button type="submit">Submit</button>
+</form>
+
+<br>
+<a href="/show">Show CSE 6th Semester Students</a>
+
+</body>
+</html>
+
+// server.js
+
+const express = require("express");
+const path = require("path");
+const { MongoClient } = require("mongodb");
+
+const app = express();
+app.use(express.urlencoded({ extended: true }));
+
+// MongoDB connection
+const client = new MongoClient("mongodb://127.0.0.1:27017");
+let students;
+
+async function connectDB() {
+    await client.connect();
+    const db = client.db("StudentssDB");
+    students = db.collection("students");
+    console.log("MongoDB connected");
+}
+connectDB();
+
+// Home page
+app.get("/", (req, res) => {
+    res.sendFile(path.join(__dirname, "index.html"));
+});
+
+// Insert student data
+app.post("/add", async (req, res) => {
+    await students.insertOne({
+        user_name: req.body.user_name,
+        branch: req.body.branch,
+        semester: Number(req.body.semester)
+    });
+
+    res.redirect("/show");
+});
+
+// GET: show CSE students of 6th semester
+app.get("/show", async (req, res) => {
+    const data = await students.find({
+        branch: "CSE",
+        semester: 6
+    }).toArray();
+
+    let html = `<h2>CSE Students - 6th Semester</h2><ul>`;
+
+    data.forEach(s => {
+        html += `<li>
+            ${s.user_name} | ${s.branch} | Semester: ${s.semester}
+        </li>`;
+    });
+
+    html += `</ul><br><a href="/">Back</a>`;
+    res.send(html);
+});
+
+// Server
+app.listen(3000, () => {
+    console.log("Server running at http://localhost:3000");
+});

@@ -1,0 +1,118 @@
+// index.html
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Student Exam Fee</title>
+</head>
+<body>
+
+<h2>Enter Student Details</h2>
+
+<form action="/add" method="post">
+    Name:
+    <input type="text" name="name" required><br><br>
+
+    USN:
+    <input type="text" name="usn" required><br><br>
+
+    Semester:
+    <input type="text" name="sem" required><br><br>
+
+    Pay fee:
+    <input type="number" name="exam_fee"><br><br>
+
+    <button type="submit">Submit</button>
+</form>
+
+<br>
+<a href="/show">Show All Students</a>
+
+</body>
+</html>
+
+
+// server.js
+
+const express = require("express");
+const { MongoClient } = require("mongodb");
+
+const app = express();
+app.use(express.urlencoded({ extended: true }));
+
+// MongoDB connection
+const url = "mongodb://127.0.0.1:27017";
+const client = new MongoClient(url);
+
+let db, students;
+
+async function connectDB() {
+    await client.connect();
+    db = client.db("college");
+    students = db.collection("students");
+    console.log("MongoDB Connected");
+}
+connectDB();
+
+// Home page
+app.get("/", (req, res) => {
+    res.sendFile(__dirname + "/index.html");
+});
+
+// Insert student data
+app.post("/add", async (req, res) => {
+    const data = {
+        name: req.body.name,
+        usn: req.body.usn,
+        sem: req.body.sem,
+        exam_fee: Number(req.body.exam_fee)
+    };
+
+    await students.insertOne(data);
+    res.redirect("/show");
+});
+
+// Show all students
+app.get("/show", async (req, res) => {
+    const data = await students.find().toArray();
+
+    let html = `<h2>Student Details</h2>
+    <table border="1">
+    <tr>
+        <th>Name</th>
+        <th>USN</th>
+        <th>Sem</th>
+        <th>Exam Fee</th>
+    </tr>`;
+
+    data.forEach(s => {
+        html += `
+        <tr>
+            <td>${s.name}</td>
+            <td>${s.usn}</td>
+            <td>${s.sem}</td>
+            <td>${s.exam_fee}</td>
+        </tr>`;
+    });
+
+    html += `</table>
+    <br>
+    <a href="/delete">Delete Unpaid Students</a>
+    <br><br>
+    <a href="/">Back</a>`;
+
+    res.send(html);
+});
+
+// Delete students who have not paid exam fee
+app.get("/delete", async (req, res) => {
+    await students.deleteMany({
+        $or: [{ exam_fee: 0 }, { exam_fee: null }]
+    });
+    res.send("Unpaid students deleted successfully <br><a href='/show'>View Data</a>");
+});
+
+// Server
+app.listen(3000, () => {
+    console.log("Server running on http://localhost:3000");
+});

@@ -1,0 +1,119 @@
+// index.html
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Student Record</title>
+</head>
+<body>
+
+<h2>Add Student</h2>
+
+<form action="/add" method="post">
+    Name:
+    <input type="text" name="name" required><br><br>
+
+    USN:
+    <input type="text" name="usn" required><br><br>
+
+    Department:
+    <input type="text" name="department" required><br><br>
+
+    Grade:
+    <input type="text" name="grade" required><br><br>
+
+    <button type="submit">Submit</button>
+</form>
+
+<hr>
+
+<h2>Update Grade</h2>
+
+<form action="/update" method="get">
+    Name:
+    <input type="text" name="name" required><br><br>
+
+    New Grade:
+    <input type="text" name="grade" required><br><br>
+
+    <button type="submit">Update</button>
+</form>
+
+<br>
+<a href="/show">Show All Students</a>
+
+</body>
+</html>
+
+
+// server.js
+
+const express = require("express");
+const path = require("path");
+const { MongoClient } = require("mongodb");
+
+const app = express();
+app.use(express.urlencoded({ extended: true }));
+
+// MongoDB connection
+const client = new MongoClient("mongodb://127.0.0.1:27017");
+let students;
+
+async function connectDB() {
+    await client.connect();
+    const db = client.db("StudentsDB");
+    students = db.collection("students");
+    console.log("MongoDB connected");
+}
+connectDB();
+
+// Home page (form)
+app.get("/", (req, res) => {
+    res.sendFile(path.join(__dirname, "index.html"));
+});
+
+// Insert student data
+app.post("/add", async (req, res) => {
+    await students.insertOne({
+        name: req.body.name,
+        usn: req.body.usn,
+        department: req.body.department,
+        grade: req.body.grade
+    });
+
+    res.redirect("/show");
+});
+
+// GET: Show all students
+app.get("/show", async (req, res) => {
+    const data = await students.find().toArray();
+
+    let html = `<h2>Student Records</h2><ul>`;
+
+    data.forEach(s => {
+        html += `<li>
+            ${s.name} | ${s.usn} | ${s.department} | Grade: ${s.grade}
+        </li>`;
+    });
+
+    html += `</ul><br><a href="/">Back</a>`;
+    res.send(html);
+});
+
+// PUT route (implemented using GET for exam simplicity)
+app.get("/update", async (req, res) => {
+    const name = req.query.name;
+    const grade = req.query.grade;
+
+    await students.updateOne(
+        { name: name },
+        { $set: { grade: grade } }
+    );
+
+    res.send("Grade updated successfully <br><a href='/show'>View Students</a>");
+});
+
+// Server
+app.listen(3000, () => {
+    console.log("Server running at http://localhost:3000");
+});

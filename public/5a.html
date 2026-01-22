@@ -2,17 +2,38 @@
 <html>
 <body>
 
-<input id="n" placeholder="noun">
-<input id="c" placeholder="number">
-<button onclick="show()">Pluralize</button>
-<p id="output"></p>
+<h3>Pluralize Function</h3>
+
+<input type="text" id="noun" placeholder="Enter noun">
+<input type="number" id="num" placeholder="Enter number">
+<br><br>
+
+<button onclick="plural()">Show</button>
+
+<p id="out"></p>
 
 <script>
-const pluralize = (noun, num) =>
-  num + " " + (num == 1 ? noun : noun + "s");
+function pluralize(noun, number) {
 
-const show = () =>
-  output.innerText = pluralize(n.value, c.value);
+    if (noun == "sheep")
+        return number + " sheep";
+
+    if (noun == "goose" && number > 1)
+        return number + " geese";
+
+    if (number > 1)
+        return number + " " + noun + "s";
+
+    return number + " " + noun;
+}
+
+function plural() {
+    let noun = document.getElementById("noun").value;
+    let number = Number(document.getElementById("num").value);
+
+    document.getElementById("out").innerHTML =
+        pluralize(noun, number);
+}
 </script>
 
 </body>

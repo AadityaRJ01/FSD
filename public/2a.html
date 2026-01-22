@@ -5,51 +5,59 @@
 </head>
 <body>
 
-<h3>Month Converter using Closure</h3>
+    <h2>Month Converter Using Closure</h2>
 
-<input type="text" id="monthNum" placeholder="Enter month number">
-<br><br>
-<input type="text" id="monthName" placeholder="Month Name" readonly>
-<br><br>
+    <label>Enter Month Number:</label>
+    <input type="text" id="monthNumber">
+    <br><br>
 
-<button onclick="convertMonth()">Convert</button>
+    <button onclick="showMonth()">Convert</button>
+    <br><br>
 
-<script>
-    // Closure function
-    function monthConverter() {
-        const months = [
-            "January", "February", "March", "April",
-            "May", "June", "July", "August",
-            "September", "October", "November", "December"
-        ];
+    <label>Month Name:</label>
+    <input type="text" id="monthName" readonly>
 
-        return function (num) {
-            // Check for non-number
-            if (isNaN(num)) {
-                return "Bad Number";
-            }
+    <script>
+        // Closure function
+        function monthConverter() {
 
-            // Remove decimal part
-            num = Math.floor(num);
+            // Array of month names
+            let months = [
+                "January", "February", "March", "April",
+                "May", "June", "July", "August",
+                "September", "October", "November", "December"
+            ];
 
-            // Check range
-            if (num < 1 || num > 12) {
-                return "Bad Number";
-            }
+            // Inner function (closure)
+            return function(num) {
 
-            return months[num - 1];
-        };
-    }
+                // Convert input to number
+                num = Number(num);
 
-    // Create closure instance
-    const getMonthName = monthConverter();
+                // Check for invalid input
+                if (isNaN(num) || num < 1 || num > 12) {
+                    return "Bad Number";
+                }
 
-    function convertMonth() {
-        let input = document.getElementById("monthNum").value;
-        let result = getMonthName(Number(input));
-        document.getElementById("monthName").value = result;
-    }
-</script>
+                // Remove decimal part
+                num = Math.floor(num);
+
+                // Return month name
+                return months[num - 1];
+            };
+        }
+
+        // Create closure object
+        const getMonthName = monthConverter();
+
+        // Function called on button click
+        function showMonth() {
+            let input = document.getElementById("monthNumber").value;
+            let result = getMonthName(input);
+            document.getElementById("monthName").value = result;
+        }
+    </script>
 
 </body>
 </html>
+

@@ -1,0 +1,104 @@
+//  index.html
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Attendance Management</title>
+</head>
+<body>
+
+<h2>Enter Student Attendance</h2>
+
+<form action="/add" method="post">
+    Student ID:
+    <input type="text" name="student_id" required><br><br>
+
+    Name:
+    <input type="text" name="name" required><br><br>
+
+    Course:
+    <input type="text" name="course" required><br><br>
+
+    Total Classes:
+    <input type="number" name="total_attendance" required><br><br>
+
+    Classes Attended:
+    <input type="number" name="classes_attended" required><br><br>
+
+    <button type="submit">Submit</button>
+</form>
+
+<br>
+<a href="/low">Show Attendance Below 75%</a>
+
+</body>
+</html>
+
+
+// server.js
+
+const express = require("express");
+const path = require("path");
+const { MongoClient } = require("mongodb");
+
+const app = express();
+app.use(express.urlencoded({ extended: true }));
+
+// MongoDB connection
+const client = new MongoClient("mongodb://127.0.0.1:27017");
+let students;
+
+async function connectDB() {
+    await client.connect();
+    const db = client.db("AttendanceDB");
+    students = db.collection("students");
+    console.log("MongoDB connected");
+}
+connectDB();
+
+// Home page
+app.get("/", (req, res) => {
+    res.sendFile(path.join(__dirname, "index.html"));
+});
+
+// Insert student attendance
+app.post("/add", async (req, res) => {
+    const total = Number(req.body.total_attendance);
+    const attended = Number(req.body.classes_attended);
+
+    const percentage = (attended / total) * 100;
+
+    await students.insertOne({
+        student_id: req.body.student_id,
+        name: req.body.name,
+        course: req.body.course,
+        total_attendance: total,
+        classes_attended: attended,
+        attendance_percentage: percentage
+    });
+
+    res.redirect("/low");
+});
+
+// GET: students with attendance < 75%
+app.get("/low", async (req, res) => {
+    const data = await students.find({
+        attendance_percentage: { $lt: 75 }
+    }).toArray();
+
+    let html = `<h2>Students with Attendance Below 75%</h2><ul>`;
+
+    data.forEach(s => {
+        html += `<li>
+            ${s.student_id} | ${s.name} | ${s.course} |
+            Attendance: ${s.attendance_percentage.toFixed(2)}%
+        </li>`;
+    });
+
+    html += `</ul><br><a href="/">Back</a>`;
+    res.send(html);
+});
+
+// Server
+app.listen(3000, () => {
+    console.log("Server running at http://localhost:3000");
+});

@@ -2,29 +2,39 @@
 <html>
 <body>
 
-<input id="usn" placeholder="USN"><br><br>
-<input id="code" placeholder="Subject Code"><br><br>
-<input id="subname" placeholder="Subject Name"><br> <br>
-<input id="cie" placeholder="CIE Marks"><br> <br>
-<input id="see" placeholder="SEE Marks"><br> <br>
+<input type="text" id="usn" placeholder="enter usn">
+<input type="text" id="code" placeholder="enter subject code">
+<input type="text" id="name" placeholder="enter subject name">
+<input type="number" id="cie" placeholder="enter cie marks">
+<input type="number" id="see" placeholder="enter see marks">
 
-<button onclick="go()">Display</button>
+<button onclick="run()">Show Result</button>
+
 <p id="out"></p>
 
 <script>
-const Student = (cie, see) => {
-  cie = +cie; see = +see;
-  return { total: () => cie + see };
-};
+function studentData(cie, see) {
+    return function() {
+        return cie + see;
+    }
+}
 
-const go = () => {
-  const s = Student(cie.value, see.value);
-  out.innerHTML =
-    `USN: ${usn.value}<br>
-     Subject Code: ${code.value}<br>
-     Subject Name: ${subname.value}<br>
-     Total Marks: ${s.total()}`;
-};
+function run() {
+    let usn = document.getElementById("usn").value;
+    let subjectCode = document.getElementById("code").value;
+    let subjectName = document.getElementById("name").value;
+    let cie = Number(document.getElementById("cie").value);
+    let see = Number(document.getElementById("see").value);
+
+    let totalMarks = studentData(cie, see);
+    let total = totalMarks();
+
+    document.getElementById("out").innerHTML =
+        "USN: " + usn + "<br>" +
+        "Subject Code: " + subjectCode + "<br>" +
+        "Subject Name: " + subjectName + "<br>" +
+        "Total Marks: " + total;
+}
 </script>
 
 </body>

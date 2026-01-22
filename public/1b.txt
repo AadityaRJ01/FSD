@@ -1,0 +1,112 @@
+// html file 
+
+<!DOCTYPE html>
+<html>
+<body>
+
+<h2>Complaint Management</h2>
+
+<h3>Add Complaint</h3>
+<input id="name" placeholder="User Name">
+<input id="issue" placeholder="Issue">
+<button onclick="add()">Add</button>
+
+<h3>Update Status</h3>
+<input id="cid" placeholder="Complaint ID">
+<input id="status" placeholder="New Status">
+<button onclick="updateStatus()">Update</button>
+
+<h3>Pending Complaints</h3>
+<button onclick="goPending()">Show Pending</button>
+
+<script>
+function add() {
+    fetch("/add", {
+        method: "POST",
+        headers: {"Content-Type":"application/json"},
+        body: JSON.stringify({
+            userName: document.getElementById("name").value,
+            issue: document.getElementById("issue").value
+        })
+    }).then(r => r.text()).then(alert);
+}
+
+function updateStatus() {
+    fetch("/update/" + document.getElementById("cid").value, {
+        method: "PUT",
+        headers: {"Content-Type":"application/json"},
+        body: JSON.stringify({
+            status: document.getElementById("status").value
+        })
+    }).then(r => r.text()).then(alert);
+}
+
+function goPending() {
+    window.location.href = "/pendingPage";
+}
+</script>
+
+</body>
+</html>
+
+
+// server.js file
+
+const express = require("express");
+const { MongoClient, ObjectId } = require("mongodb");
+const path = require("path");
+
+const app = express();
+app.use(express.json());
+
+const client = new MongoClient("mongodb://127.0.0.1:27017");
+let db;
+
+client.connect().then(() => {
+    db = client.db("complaintDB");
+    console.log("MongoDB Connected");
+});
+
+// Main page
+app.get("/", (req, res) => {
+    res.sendFile(path.join(__dirname, "index.html"));
+});
+
+// Add complaint
+app.post("/add", async (req, res) => {
+    await db.collection("complaints").insertOne({
+        userName: req.body.userName,
+        issue: req.body.issue,
+        status: "Pending"
+    });
+    res.send("Complaint Added");
+});
+
+// Update status
+app.put("/update/:id", async (req, res) => {
+    await db.collection("complaints").updateOne(
+        { _id: new ObjectId(req.params.id) },
+        { $set: { status: req.body.status } }
+    );
+    res.send("Status Updated");
+});
+
+// Pending page (HTML GENERATED FROM DB)
+app.get("/pendingPage", async (req, res) => {
+    const data = await db.collection("complaints")
+        .find({ status: "Pending" })
+        .toArray();
+
+    let html = `<h2>Pending Complaints</h2><ul>`;
+
+    data.forEach(c => {
+        html += `<li>${c._id} | ${c.userName} | ${c.issue} | ${c.status}</li>`;
+    });
+
+    html += `</ul><br><a href="/">Back</a>`;
+    res.send(html);
+});
+
+app.listen(3000, () => {
+    console.log("Server running at http://localhost:3000");
+});
