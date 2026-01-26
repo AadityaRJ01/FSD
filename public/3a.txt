@@ -1,0 +1,84 @@
+CREATE DATABASE aircraft_db;
+USE aircraft_db;
+
+
+CREATE TABLE Aircraft (
+    Aircraft_ID INT PRIMARY KEY,
+    Aircraft_name VARCHAR(30),
+    Cruising_range INT
+);
+
+
+
+CREATE TABLE Employee (
+    Emp_ID INT PRIMARY KEY,
+    Ename VARCHAR(30),
+    Salary INT
+);
+
+
+CREATE TABLE Certified (
+    Emp_ID INT,
+    Aircraft_ID INT,
+    PRIMARY KEY (Emp_ID, Aircraft_ID),
+    FOREIGN KEY (Emp_ID) REFERENCES Employee(Emp_ID),
+    FOREIGN KEY (Aircraft_ID) REFERENCES Aircraft(Aircraft_ID)
+);
+
+
+
+INSERT INTO Aircraft VALUES
+(1,'Boeing737',3000),
+(2,'AirbusA320',3500),
+(3,'Boeing777',9000),
+(4,'Cessna',1200),
+(5,'Embraer',2500);
+
+
+
+INSERT INTO Employee VALUES
+(101,'Ravi',60000),
+(102,'Amit',45000),
+(103,'Neha',70000),
+(104,'Priya',80000),
+(105,'Kiran',50000);
+
+
+
+INSERT INTO Certified VALUES
+(101,1),
+(101,2),
+(103,3),
+(104,2),
+(105,4);
+
+
+
+1
+SELECT Emp_ID
+FROM Employee
+WHERE Salary = (
+    SELECT MAX(Salary)
+    FROM Employee
+);
+
+
+2
+SELECT Aircraft_name
+FROM Aircraft
+WHERE Aircraft_ID NOT IN (
+    SELECT c.Aircraft_ID
+    FROM Certified c, Employee e
+    WHERE c.Emp_ID = e.Emp_ID
+    AND e.Salary <= 50000
+);
+
+
+
+3
+SELECT Ename
+FROM Employee
+WHERE Emp_ID NOT IN (
+    SELECT Emp_ID
+    FROM Certified
+);

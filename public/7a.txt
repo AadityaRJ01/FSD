@@ -1,0 +1,90 @@
+CREATE TABLE Person (
+    driver_id INT PRIMARY KEY,
+    name VARCHAR(30),
+    address VARCHAR(50)
+);
+
+CREATE TABLE Car (
+    regno VARCHAR(10) PRIMARY KEY,
+    model VARCHAR(20),
+    year INT
+);
+
+CREATE TABLE Accident (
+    report_number INT PRIMARY KEY,
+    acc_date DATE,
+    location VARCHAR(30)
+);
+
+CREATE TABLE Owns (
+    driver_id INT,
+    regno VARCHAR(10),
+    PRIMARY KEY (driver_id, regno),
+    FOREIGN KEY (driver_id) REFERENCES Person(driver_id),
+    FOREIGN KEY (regno) REFERENCES Car(regno)
+);
+
+CREATE TABLE Participated (
+    driver_id INT,
+    regno VARCHAR(10),
+    report_number INT,
+    damage_amount INT,
+    PRIMARY KEY (driver_id, regno, report_number),
+    FOREIGN KEY (driver_id) REFERENCES Person(driver_id),
+    FOREIGN KEY (regno) REFERENCES Car(regno),
+    FOREIGN KEY (report_number) REFERENCES Accident(report_number)
+);
+
+INSERT INTO Person VALUES
+(1,'Ravi','Bangalore'),
+(2,'Amit','Delhi'),
+(3,'Neha','Mumbai'),
+(4,'Priya','Chennai'),
+(5,'Kiran','Hyderabad');
+
+INSERT INTO Car VALUES
+('KA01','Honda',2018),
+('KA02','Toyota',2019),
+('DL01','Hyundai',2020),
+('MH01','Ford',2017),
+('TN01','Tata',2021);
+
+INSERT INTO Accident VALUES
+(101,'2023-01-10','Bangalore'),
+(102,'2023-02-15','Delhi'),
+(103,'2023-03-20','Mumbai'),
+(104,'2023-04-18','Chennai'),
+(105,'2023-05-25','Hyderabad');
+
+INSERT INTO Owns VALUES
+(1,'KA01'),
+(1,'KA02'),
+(2,'DL01'),
+(3,'MH01'),
+(4,'TN01');
+
+INSERT INTO Participated VALUES
+(1,'KA01',101,50000),
+(2,'DL01',102,30000),
+(3,'MH01',103,70000),
+(4,'TN01',104,20000),
+(1,'KA02',105,90000);
+
+1
+SELECT DISTINCT regno
+FROM Participated;
+
+2
+SELECT c.regno, c.model
+FROM Car c, Participated p
+WHERE c.regno = p.regno
+AND p.damage_amount = (
+    SELECT MAX(damage_amount)
+    FROM Participated
+);
+
+
+3
+SELECT driver_id, COUNT(regno) AS no_of_cars
+FROM Owns
+GROUP BY driver_id;

@@ -1,0 +1,80 @@
+CREATE DATABASE aircraft_db;
+USE aircraft_db;
+
+
+CREATE TABLE Aircraft (
+    Aircraft_ID INT PRIMARY KEY,
+    Aircraft_name VARCHAR(30),
+    Cruising_range INT
+);
+
+
+CREATE TABLE Employee (
+    Emp_ID INT PRIMARY KEY,
+    Ename VARCHAR(30),
+    Salary INT
+);
+
+
+CREATE TABLE Certified (
+    Emp_ID INT,
+    Aircraft_ID INT,
+    PRIMARY KEY (Emp_ID, Aircraft_ID),
+    FOREIGN KEY (Emp_ID) REFERENCES Employee(Emp_ID),
+    FOREIGN KEY (Aircraft_ID) REFERENCES Aircraft(Aircraft_ID)
+);
+
+
+
+INSERT INTO Aircraft VALUES
+(1,'Boeing737',3000),
+(2,'AirbusA320',3500),
+(3,'Boeing777',9000),
+(4,'Cessna',1200),
+(5,'Embraer',2500);
+
+
+
+INSERT INTO Employee VALUES
+(101,'Ravi',60000),
+(102,'Amit',45000),
+(103,'Neha',70000),
+(104,'Priya',80000),
+(105,'Kiran',50000);
+
+
+
+INSERT INTO Certified VALUES
+(101,1),
+(101,2),
+(102,4),
+(103,3),
+(104,2);
+
+
+1
+SELECT E.Ename
+FROM Employee E, Certified C, Aircraft A
+WHERE E.Emp_ID = C.Emp_ID
+AND C.Aircraft_ID = A.Aircraft_ID
+AND A.Aircraft_name LIKE 'Boeing%';
+
+2
+SELECT Aircraft_name, Cruising_range
+FROM Aircraft
+ORDER BY Cruising_range ASC;
+
+3
+SELECT DISTINCT E.Ename
+FROM Employee E, Certified C, Aircraft A
+WHERE E.Emp_ID = C.Emp_ID
+AND C.Aircraft_ID = A.Aircraft_ID
+AND A.Cruising_range > 3000
+AND E.Emp_ID NOT IN (
+    SELECT C2.Emp_ID
+    FROM Certified C2, Aircraft A2
+    WHERE C2.Aircraft_ID = A2.Aircraft_ID
+    AND A2.Aircraft_name LIKE 'Boeing%'
+);
+
+

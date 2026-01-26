@@ -1,118 +1,155 @@
-// index.html
-<!DOCTYPE html>
-<html>
-<head>
-    <title>Hospital Management</title>
-</head>
-<body>
+use touristDB
 
-<h2>Add Hospital Details</h2>
+db.createCollection("tourist_places")
 
-<form action="/add" method="post">
-    Hospital ID:
-    <input type="text" name="hospital_id" required><br><br>
+db.tourist_places.insertMany([
+  {
+    id: 1,
+    place: "Bangalore",
+    address: { state: "Karnataka" },
+    touristAttractions: ["Lalbagh", "Cubbon Park"],
+    bestTimeToVisit: "October to February",
+    modesOfTransport: {
+      airport: "Kempegowda International Airport",
+      railway: "Bangalore City Railway Station"
+    },
+    accommodation: "Hotels",
+    food: "Masala Dosa"
+  },
+  {
+    id: 2,
+    place: "Mysore",
+    address: { state: "Karnataka" },
+    touristAttractions: ["Mysore Palace", "Chamundi Hills"],
+    bestTimeToVisit: "October to March",
+    modesOfTransport: {
+      airport: "Mysore Airport",
+      railway: "Mysore Junction"
+    },
+    accommodation: "Hotels",
+    food: "Mysore Pak"
+  },
+  {
+    id: 3,
+    place: "Hampi",
+    address: { state: "Karnataka" },
+    touristAttractions: ["Stone Chariot", "Virupaksha Temple"],
+    bestTimeToVisit: "November to February",
+    modesOfTransport: {
+      airport: "Hubli Airport",
+      railway: "Hospet Junction"
+    },
+    accommodation: "Guest Houses",
+    food: "South Indian Meals"
+  },
+  {
+    id: 4,
+    place: "Udupi",
+    address: { state: "Karnataka" },
+    touristAttractions: ["Krishna Temple", "Malpe Beach"],
+    bestTimeToVisit: "October to March",
+    modesOfTransport: {
+      airport: "Mangalore Airport",
+      railway: "Udupi Station"
+    },
+    accommodation: "Hotels",
+    food: "Udupi Meals"
+  },
+  {
+    id: 5,
+    place: "Gokarna",
+    address: { state: "Karnataka" },
+    touristAttractions: ["Om Beach", "Mahabaleshwar Temple"],
+    bestTimeToVisit: "October to February",
+    modesOfTransport: {
+      airport: "Goa Airport",
+      railway: "Gokarna Road"
+    },
+    accommodation: "Beach Resorts",
+    food: "Seafood"
+  },
+  {
+    id: 6,
+    place: "Munnar",
+    address: { state: "Kerala" },
+    touristAttractions: ["Tea Gardens", "Eravikulam Park"],
+    bestTimeToVisit: "September to March",
+    modesOfTransport: {
+      airport: "Cochin Airport",
+      railway: "Aluva Station"
+    },
+    accommodation: "Resorts",
+    food: "Kerala Sadya"
+  },
+  {
+    id: 7,
+    place: "Alleppey",
+    address: { state: "Kerala" },
+    touristAttractions: ["Backwaters", "Houseboats"],
+    bestTimeToVisit: "November to February",
+    modesOfTransport: {
+      airport: "Cochin Airport",
+      railway: "Alleppey Station"
+    },
+    accommodation: "Houseboats",
+    food: "Seafood"
+  },
+  {
+    id: 8,
+    place: "Kochi",
+    address: { state: "Kerala" },
+    touristAttractions: ["Fort Kochi", "Chinese Nets"],
+    bestTimeToVisit: "October to March",
+    modesOfTransport: {
+      airport: "Cochin International Airport",
+      railway: "Ernakulam Junction"
+    },
+    accommodation: "Hotels",
+    food: "Appam and Stew"
+  },
+  {
+    id: 9,
+    place: "Ooty",
+    address: { state: "Tamil Nadu" },
+    touristAttractions: ["Botanical Garden", "Ooty Lake"],
+    bestTimeToVisit: "April to June",
+    modesOfTransport: {
+      airport: "Coimbatore Airport",
+      railway: "Ooty Station"
+    },
+    accommodation: "Hotels",
+    food: "Homemade Chocolates"
+  },
+  {
+    id: 10,
+    place: "Goa",
+    address: { state: "Goa" },
+    touristAttractions: ["Baga Beach", "Calangute Beach"],
+    bestTimeToVisit: "November to February",
+    modesOfTransport: {
+      airport: "Dabolim Airport",
+      railway: "Madgaon Station"
+    },
+    accommodation: "Beach Resorts",
+    food: "Seafood"
+  }
+])
 
-    Name:
-    <input type="text" name="name" required><br><br>
+db.tourist_places.find(
+  { "address.state": "Karnataka" },
+  {
+    _id: 0,
+    place: 1
+  }
+)
 
-    Location:
-    <input type="text" name="location" required><br><br>
+db.tourist_places.find(
+  {},
+  {
+    _id: 0,
+    place: 1,
+    "address.state": 1
+  }
+).sort({ "address.state": 1 })
 
-    Total Beds:
-    <input type="number" name="total_beds" required><br><br>
-
-    Occupied Beds:
-    <input type="number" name="occupied_beds" required><br><br>
-
-    <button type="submit">Submit</button>
-</form>
-
-<br>
-<a href="/lowbeds">Show Hospitals with Low Beds</a>
-
-</body>
-</html>
-
-
-//server.js
-
-const express = require("express");
-const path = require("path");
-const { MongoClient } = require("mongodb");
-
-const app = express();
-app.use(express.urlencoded({ extended: true }));
-
-// MongoDB connection
-const client = new MongoClient("mongodb://127.0.0.1:27017");
-let hospitals;
-
-async function connectDB() {
-    await client.connect();
-    const db = client.db("HospitalDB");
-    hospitals = db.collection("hospitals");
-    console.log("MongoDB connected");
-}
-connectDB();
-
-// Home page
-app.get("/", (req, res) => {
-    res.sendFile(path.join(__dirname, "index.html"));
-});
-
-// Insert hospital data
-app.post("/add", async (req, res) => {
-    await hospitals.insertOne({
-        hospital_id: req.body.hospital_id,
-        name: req.body.name,
-        location: req.body.location,
-        total_beds: Number(req.body.total_beds),
-        occupied_beds: Number(req.body.occupied_beds)
-    });
-
-    res.redirect("/lowbeds");
-});
-
-// GET: hospitals with available beds < 10
-app.get("/lowbeds", async (req, res) => {
-    const data = await hospitals.find({
-        $expr: {
-            $lt: [
-                { $subtract: ["$total_beds", "$occupied_beds"] },
-                10
-            ]
-        }
-    }).toArray();
-
-    let html = `<h2>Hospitals with Less Than 10 Available Beds</h2><ul>`;
-
-    data.forEach(h => {
-        html += `<li>
-            ${h.name} | ${h.location} |
-            Available Beds: ${h.total_beds - h.occupied_beds}
-            <form action="/admit" method="post" style="display:inline">
-                <input type="hidden" name="hospital_id" value="${h.hospital_id}">
-                <button type="submit">Admit Patient</button>
-            </form>
-        </li>`;
-    });
-
-    html += `</ul><br><a href="/">Back</a>`;
-    res.send(html);
-});
-
-// POST: admit patient (increase occupied beds)
-app.post("/admit", async (req, res) => {
-    await hospitals.updateOne(
-        { hospital_id: req.body.hospital_id },
-        { $inc: { occupied_beds: 1 } }
-    );
-
-    res.redirect("/lowbeds");
-});
-
-// Server
-app.listen(3000, () => {
-    console.log("Server running at http://localhost:3000");
-});
 

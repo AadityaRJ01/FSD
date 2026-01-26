@@ -1,112 +1,172 @@
-// html file 
+use restaurantDB
 
-<!DOCTYPE html>
-<html>
-<body>
+db.createCollection("restaurants")
 
-<h2>Complaint Management</h2>
+db.restaurants.insertMany([
+  {
+    id: 1,
+    name: "Little Italy",
+    address: {
+      building: "12A",
+      street: "Church Street",
+      area: "Bangalore",
+      pincode: 560001
+    },
+    cuisine: "Italian",
+    nearbyLandmarks: "Brigade Road",
+    onlineDelivery: "Yes",
+    famousFor: "Pizza"
+  },
+  {
+    id: 2,
+    name: "Taste of Rome",
+    address: {
+      building: "21",
+      street: "Koramangala",
+      area: "Bangalore",
+      pincode: 560034
+    },
+    cuisine: "Italian",
+    nearbyLandmarks: "Forum Mall",
+    onlineDelivery: "Yes",
+    famousFor: "Pasta"
+  },
+  {
+    id: 3,
+    name: "Pasta Palace",
+    address: {
+      building: "45",
+      street: "HSR Layout",
+      area: "Bangalore",
+      pincode: 560102
+    },
+    cuisine: "Italian",
+    nearbyLandmarks: "Agara Lake",
+    onlineDelivery: "No",
+    famousFor: "Lasagna"
+  },
+  {
+    id: 4,
+    name: "Punjabi Tadka",
+    address: {
+      building: "8",
+      street: "MG Road",
+      area: "Bangalore",
+      pincode: 560002
+    },
+    cuisine: "North Indian Thali",
+    nearbyLandmarks: "Trinity Metro Station",
+    onlineDelivery: "Yes",
+    famousFor: "North Indian Thali"
+  },
+  {
+    id: 5,
+    name: "Annapurna",
+    address: {
+      building: "33",
+      street: "Jayanagar",
+      area: "Bangalore",
+      pincode: 560011
+    },
+    cuisine: "North Indian Thali",
+    nearbyLandmarks: "Jayanagar Metro",
+    onlineDelivery: "No",
+    famousFor: "Dal Makhani"
+  },
+  {
+    id: 6,
+    name: "Urban Punjab",
+    address: {
+      building: "19",
+      street: "Indiranagar",
+      area: "Bangalore",
+      pincode: 560038
+    },
+    cuisine: "North Indian Thali",
+    nearbyLandmarks: "100 Feet Road",
+    onlineDelivery: "Yes",
+    famousFor: "Butter Chicken"
+  },
+  {
+    id: 7,
+    name: "Spice Hub",
+    address: {
+      building: "50",
+      street: "Whitefield",
+      area: "Bangalore",
+      pincode: 560066
+    },
+    cuisine: "South Indian",
+    nearbyLandmarks: "ITPL",
+    onlineDelivery: "Yes",
+    famousFor: "Dosa"
+  },
+  {
+    id: 8,
+    name: "Delhi Darbar",
+    address: {
+      building: "14",
+      street: "BTM Layout",
+      area: "Bangalore",
+      pincode: 560076
+    },
+    cuisine: "North Indian Thali",
+    nearbyLandmarks: "Silk Board",
+    onlineDelivery: "No",
+    famousFor: "Rajma Chawal"
+  },
+  {
+    id: 9,
+    name: "Coastal Treat",
+    address: {
+      building: "5",
+      street: "Malleshwaram",
+      area: "Bangalore",
+      pincode: 560003
+    },
+    cuisine: "Seafood",
+    nearbyLandmarks: "Sankey Tank",
+    onlineDelivery: "Yes",
+    famousFor: "Fish Curry"
+  },
+  {
+    id: 10,
+    name: "Veg Delight",
+    address: {
+      building: "60",
+      street: "Rajajinagar",
+      area: "Bangalore",
+      pincode: 560010
+    },
+    cuisine: "North Indian",
+    nearbyLandmarks: "Orion Mall",
+    onlineDelivery: "Yes",
+    famousFor: "Paneer Butter Masala"
+  }
+])
 
-<h3>Add Complaint</h3>
-<input id="name" placeholder="User Name">
-<input id="issue" placeholder="Issue">
-<button onclick="add()">Add</button>
 
-<h3>Update Status</h3>
-<input id="cid" placeholder="Complaint ID">
-<input id="status" placeholder="New Status">
-<button onclick="updateStatus()">Update</button>
+db.restaurants.find(
+  {
+    "address.area": "Bangalore",
+    cuisine: "Italian"
+  },
+  {
+    _id: 0,
+    name: 1,
+    address: 1
+  }
+)
 
-<h3>Pending Complaints</h3>
-<button onclick="goPending()">Show Pending</button>
-
-<script>
-function add() {
-    fetch("/add", {
-        method: "POST",
-        headers: {"Content-Type":"application/json"},
-        body: JSON.stringify({
-            userName: document.getElementById("name").value,
-            issue: document.getElementById("issue").value
-        })
-    }).then(r => r.text()).then(alert);
-}
-
-function updateStatus() {
-    fetch("/update/" + document.getElementById("cid").value, {
-        method: "PUT",
-        headers: {"Content-Type":"application/json"},
-        body: JSON.stringify({
-            status: document.getElementById("status").value
-        })
-    }).then(r => r.text()).then(alert);
-}
-
-function goPending() {
-    window.location.href = "/pendingPage";
-}
-</script>
-
-</body>
-</html>
-
-
-// server.js file
-
-const express = require("express");
-const { MongoClient, ObjectId } = require("mongodb");
-const path = require("path");
-
-const app = express();
-app.use(express.json());
-
-const client = new MongoClient("mongodb://127.0.0.1:27017");
-let db;
-
-client.connect().then(() => {
-    db = client.db("complaintDB");
-    console.log("MongoDB Connected");
-});
-
-// Main page
-app.get("/", (req, res) => {
-    res.sendFile(path.join(__dirname, "index.html"));
-});
-
-// Add complaint
-app.post("/add", async (req, res) => {
-    await db.collection("complaints").insertOne({
-        userName: req.body.userName,
-        issue: req.body.issue,
-        status: "Pending"
-    });
-    res.send("Complaint Added");
-});
-
-// Update status
-app.put("/update/:id", async (req, res) => {
-    await db.collection("complaints").updateOne(
-        { _id: new ObjectId(req.params.id) },
-        { $set: { status: req.body.status } }
-    );
-    res.send("Status Updated");
-});
-
-// Pending page (HTML GENERATED FROM DB)
-app.get("/pendingPage", async (req, res) => {
-    const data = await db.collection("complaints")
-        .find({ status: "Pending" })
-        .toArray();
-
-    let html = `<h2>Pending Complaints</h2><ul>`;
-
-    data.forEach(c => {
-        html += `<li>${c._id} | ${c.userName} | ${c.issue} | ${c.status}</li>`;
-    });
-
-    html += `</ul><br><a href="/">Back</a>`;
-    res.send(html);
-});
-
-app.listen(3000, () => {
-    console.log("Server running at http://localhost:3000");
-});
+db.restaurants.find(
+  {
+    "address.area": "Bangalore",
+    cuisine: "North Indian Thali"
+  },
+  {
+    _id: 0,
+    name: 1,
+    address: 1,
+    nearbyLandmarks: 1
+  }
+)

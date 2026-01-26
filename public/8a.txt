@@ -1,0 +1,97 @@
+CREATE TABLE Player (
+    Pid INT PRIMARY KEY,
+    Lname VARCHAR(20),
+    Fname VARCHAR(20),
+    Country VARCHAR(20),
+    Yborn INT,
+    Bplace VARCHAR(20)
+);
+
+CREATE TABLE Match1 (
+    MatchId INT PRIMARY KEY,
+    Team1 VARCHAR(20),
+    Team2 VARCHAR(20),
+    Ground VARCHAR(30),
+    Date DATE,
+    Winner VARCHAR(20)
+);
+
+
+CREATE TABLE Batting (
+    MatchId INT,
+    Pid INT,
+    Nruns INT,
+    Fours INT,
+    Sixes INT,
+    FOREIGN KEY (MatchId) REFERENCES Match1(MatchId),
+    FOREIGN KEY (Pid) REFERENCES Player(Pid)
+);
+
+CREATE TABLE Bowling (
+    MatchId INT,
+    Pid INT,
+    Novers INT,
+    Maidens INT,
+    Nruns INT,
+    Nwickets INT,
+    FOREIGN KEY (MatchId) REFERENCES Match1(MatchId),
+    FOREIGN KEY (Pid) REFERENCES Player(Pid)
+);
+
+
+INSERT INTO Player VALUES
+(1,'Dhoni','MS','India',1981,'Ranchi'),
+(2,'Smith','Steve','Australia',1989,'Sydney'),
+(3,'Warner','David','Australia',1986,'Sydney'),
+(4,'Kohli','Virat','India',1988,'Delhi'),
+(5,'Root','Joe','England',1990,'Sheffield');
+
+INSERT INTO Match1 VALUES
+(2689,'Australia','India','MCG','2023-01-01','Australia'),
+(2690,'India','England','Lords','2023-02-01','India'),
+(2691,'Australia','England','SCG','2023-03-01','England'),
+(2692,'Australia','India','Adelaide','2023-04-01','India'),
+(2693,'India','Australia','Wankhede','2023-05-01','India');
+
+INSERT INTO Batting VALUES
+(2689,1,45,4,2),
+(2689,2,60,6,1),
+(2690,1,30,3,0),
+(2691,3,70,8,3),
+(2692,4,55,5,2);
+
+INSERT INTO Bowling VALUES
+(2689,5,10,1,40,2),
+(2690,4,8,0,35,1),
+(2691,2,9,2,30,3),
+(2692,3,10,1,45,2),
+(2693,1,7,0,28,1);
+
+
+1
+SELECT DISTINCT Ground
+FROM Match1
+WHERE Team1 = 'Australia'
+ORDER BY Ground;
+
+2
+SELECT *
+FROM Match1
+WHERE MatchId IN (
+    SELECT MatchId
+    FROM Batting
+    WHERE Pid = (
+        SELECT Pid
+        FROM Player
+        WHERE Fname = 'MS' AND Lname = 'Dhoni'
+    )
+);
+
+3
+SELECT Fname, Lname
+FROM Player
+WHERE Pid IN (
+    SELECT Pid
+    FROM Batting
+    WHERE MatchId = 2689
+);

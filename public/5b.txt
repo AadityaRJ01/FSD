@@ -1,119 +1,155 @@
-// index.html
+use touristDB
 
-<!DOCTYPE html>
-<html>
-<head>
-    <title>Student Record</title>
-</head>
-<body>
-
-<h2>Add Student</h2>
-
-<form action="/add" method="post">
-    Name:
-    <input type="text" name="name" required><br><br>
-
-    USN:
-    <input type="text" name="usn" required><br><br>
-
-    Department:
-    <input type="text" name="department" required><br><br>
-
-    Grade:
-    <input type="text" name="grade" required><br><br>
-
-    <button type="submit">Submit</button>
-</form>
-
-<hr>
-
-<h2>Update Grade</h2>
-
-<form action="/update" method="get">
-    Name:
-    <input type="text" name="name" required><br><br>
-
-    New Grade:
-    <input type="text" name="grade" required><br><br>
-
-    <button type="submit">Update</button>
-</form>
-
-<br>
-<a href="/show">Show All Students</a>
-
-</body>
-</html>
+db.createCollection("tourist_places")
 
 
-// server.js
+db.tourist_places.insertMany([
+  {
+    id: 1,
+    place: "Munnar",
+    address: { state: "Kerala" },
+    touristAttractions: ["Tea Gardens", "Eravikulam National Park"],
+    bestTimeToVisit: "September to March",
+    modesOfTransport: {
+      airport: "Cochin International Airport",
+      railway: "Aluva Railway Station"
+    },
+    accommodation: "Resorts",
+    food: "Kerala Sadya"
+  },
+  {
+    id: 2,
+    place: "Alleppey",
+    address: { state: "Kerala" },
+    touristAttractions: ["Backwaters", "Houseboats"],
+    bestTimeToVisit: "November to February",
+    modesOfTransport: {
+      airport: "Cochin International Airport",
+      railway: "Alleppey Railway Station"
+    },
+    accommodation: "Houseboats",
+    food: "Seafood"
+  },
+  {
+    id: 3,
+    place: "Kochi",
+    address: { state: "Kerala" },
+    touristAttractions: ["Fort Kochi", "Chinese Fishing Nets"],
+    bestTimeToVisit: "October to March",
+    modesOfTransport: {
+      airport: "Cochin International Airport",
+      railway: "Ernakulam Junction"
+    },
+    accommodation: "Hotels",
+    food: "Appam and Stew"
+  },
+  {
+    id: 4,
+    place: "Wayanad",
+    address: { state: "Kerala" },
+    touristAttractions: ["Edakkal Caves", "Banasura Dam"],
+    bestTimeToVisit: "October to May",
+    modesOfTransport: {
+      airport: "Calicut International Airport",
+      railway: "Kozhikode Railway Station"
+    },
+    accommodation: "Resorts",
+    food: "Malabar Cuisine"
+  },
+  {
+    id: 5,
+    place: "Bangalore",
+    address: { state: "Karnataka" },
+    touristAttractions: ["Lalbagh", "Cubbon Park"],
+    bestTimeToVisit: "October to February",
+    modesOfTransport: {
+      airport: "Kempegowda International Airport",
+      railway: "Bangalore City Station"
+    },
+    accommodation: "Hotels",
+    food: "Masala Dosa"
+  },
+  {
+    id: 6,
+    place: "Mysore",
+    address: { state: "Karnataka" },
+    touristAttractions: ["Mysore Palace", "Chamundi Hills"],
+    bestTimeToVisit: "October to March",
+    modesOfTransport: {
+      airport: "Mysore Airport",
+      railway: "Mysore Junction"
+    },
+    accommodation: "Hotels",
+    food: "Mysore Pak"
+  },
+  {
+    id: 7,
+    place: "Hampi",
+    address: { state: "Karnataka" },
+    touristAttractions: ["Stone Chariot", "Virupaksha Temple"],
+    bestTimeToVisit: "November to February",
+    modesOfTransport: {
+      airport: "Hubli Airport",
+      railway: "Hospet Junction"
+    },
+    accommodation: "Guest Houses",
+    food: "South Indian Meals"
+  },
+  {
+    id: 8,
+    place: "Udupi",
+    address: { state: "Karnataka" },
+    touristAttractions: ["Krishna Temple", "Malpe Beach"],
+    bestTimeToVisit: "October to March",
+    modesOfTransport: {
+      airport: "Mangalore Airport",
+      railway: "Udupi Station"
+    },
+    accommodation: "Hotels",
+    food: "Udupi Meals"
+  },
+  {
+    id: 9,
+    place: "Ooty",
+    address: { state: "Tamil Nadu" },
+    touristAttractions: ["Botanical Garden", "Ooty Lake"],
+    bestTimeToVisit: "April to June",
+    modesOfTransport: {
+      airport: "Coimbatore Airport",
+      railway: "Ooty Station"
+    },
+    accommodation: "Hotels",
+    food: "Homemade Chocolates"
+  },
+  {
+    id: 10,
+    place: "Goa",
+    address: { state: "Goa" },
+    touristAttractions: ["Baga Beach", "Calangute Beach"],
+    bestTimeToVisit: "November to February",
+    modesOfTransport: {
+      airport: "Dabolim Airport",
+      railway: "Madgaon Station"
+    },
+    accommodation: "Beach Resorts",
+    food: "Seafood"
+  }
+])
 
-const express = require("express");
-const path = require("path");
-const { MongoClient } = require("mongodb");
+db.tourist_places.find(
+  { "address.state": "Kerala" },
+  {
+    _id: 0,
+    place: 1,
+    touristAttractions: 1
+  }
+)
 
-const app = express();
-app.use(express.urlencoded({ extended: true }));
-
-// MongoDB connection
-const client = new MongoClient("mongodb://127.0.0.1:27017");
-let students;
-
-async function connectDB() {
-    await client.connect();
-    const db = client.db("StudentsDB");
-    students = db.collection("students");
-    console.log("MongoDB connected");
-}
-connectDB();
-
-// Home page (form)
-app.get("/", (req, res) => {
-    res.sendFile(path.join(__dirname, "index.html"));
-});
-
-// Insert student data
-app.post("/add", async (req, res) => {
-    await students.insertOne({
-        name: req.body.name,
-        usn: req.body.usn,
-        department: req.body.department,
-        grade: req.body.grade
-    });
-
-    res.redirect("/show");
-});
-
-// GET: Show all students
-app.get("/show", async (req, res) => {
-    const data = await students.find().toArray();
-
-    let html = `<h2>Student Records</h2><ul>`;
-
-    data.forEach(s => {
-        html += `<li>
-            ${s.name} | ${s.usn} | ${s.department} | Grade: ${s.grade}
-        </li>`;
-    });
-
-    html += `</ul><br><a href="/">Back</a>`;
-    res.send(html);
-});
-
-// PUT route (implemented using GET for exam simplicity)
-app.get("/update", async (req, res) => {
-    const name = req.query.name;
-    const grade = req.query.grade;
-
-    await students.updateOne(
-        { name: name },
-        { $set: { grade: grade } }
-    );
-
-    res.send("Grade updated successfully <br><a href='/show'>View Students</a>");
-});
-
-// Server
-app.listen(3000, () => {
-    console.log("Server running at http://localhost:3000");
-});
+db.tourist_places.find(
+  {},
+  {
+    _id: 0,
+    place: 1,
+    "address.state": 1
+  }
+).sort({ "address.state": 1 })

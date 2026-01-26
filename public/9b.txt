@@ -1,89 +1,139 @@
-// index.html
-<!DOCTYPE html>
-<html>
-<head>
-    <title>Student Details</title>
-</head>
-<body>
+use movieDB
 
-<h2>Enter Student Details</h2>
+db.createCollection("movies")
 
-<form action="/add" method="post">
-    User Name:
-    <input type="text" name="user_name" required><br><br>
+db.movies.insertMany([
+  {
+    actor_id: 1,
+    actor_name: "John",
+    actor_birthdate: "1985-05-10",
+    director_id: 201,
+    director_name: "Ram",
+    director_birthdate: "1970-08-15",
+    film_title: "Dark City",
+    year_of_production: 2018,
+    type: "Thriller"
+  },
+  {
+    actor_id: 2,
+    actor_name: "John",
+    actor_birthdate: "1985-05-10",
+    director_id: 202,
+    director_name: "Sam",
+    director_birthdate: "1968-03-20",
+    film_title: "Fun Time",
+    year_of_production: 2017,
+    type: "Comedy"
+  },
+  {
+    actor_id: 3,
+    actor_name: "John",
+    actor_birthdate: "1985-05-10",
+    director_id: 203,
+    director_name: "Ravi",
+    director_birthdate: "1975-01-30",
+    film_title: "Night Run",
+    year_of_production: 2018,
+    type: "Action"
+  },
+  {
+    actor_id: 4,
+    actor_name: "Arjun",
+    actor_birthdate: "1980-11-25",
+    director_id: 201,
+    director_name: "Ram",
+    director_birthdate: "1970-08-15",
+    film_title: "Speed Chase",
+    year_of_production: 2018,
+    type: "Action"
+  },
+  {
+    actor_id: 5,
+    actor_name: "Karan",
+    actor_birthdate: "1990-09-14",
+    director_id: 204,
+    director_name: "Vijay",
+    director_birthdate: "1969-04-21",
+    film_title: "Family Days",
+    year_of_production: 2016,
+    type: "Drama"
+  },
+  {
+    actor_id: 6,
+    actor_name: "Ram",
+    actor_birthdate: "1982-02-14",
+    director_id: 205,
+    director_name: "Anil",
+    director_birthdate: "1965-12-10",
+    film_title: "Hero Return",
+    year_of_production: 2019,
+    type: "Action"
+  },
+  {
+    actor_id: 7,
+    actor_name: "Suresh",
+    actor_birthdate: "1978-02-05",
+    director_id: 201,
+    director_name: "Ram",
+    director_birthdate: "1970-08-15",
+    film_title: "Love Birds",
+    year_of_production: 2018,
+    type: "Romance"
+  },
+  {
+    actor_id: 8,
+    actor_name: "Amit",
+    actor_birthdate: "1982-07-22",
+    director_id: 201,
+    director_name: "Ram",
+    director_birthdate: "1970-08-15",
+    film_title: "Crazy Days",
+    year_of_production: 2018,
+    type: "Comedy"
+  },
+  {
+    actor_id: 9,
+    actor_name: "John",
+    actor_birthdate: "1985-05-10",
+    director_id: 206,
+    director_name: "Neeraj",
+    director_birthdate: "1974-05-05",
+    film_title: "Silent Road",
+    year_of_production: 2011,
+    type: "Thriller"
+  },
+  {
+    actor_id: 10,
+    actor_name: "Manoj",
+    actor_birthdate: "1987-10-12",
+    director_id: 201,
+    director_name: "Ram",
+    director_birthdate: "1970-08-15",
+    film_title: "Road Trip",
+    year_of_production: 2018,
+    type: "Drama"
+  }
+])
 
-    Branch:
-    <input type="text" name="branch" required><br><br>
+db.movies.find(
+  {
+    actor_name: "John",
+    year_of_production: 2018
+  },
+  {
+    _id: 0,
+    film_title: 1,
+    year_of_production: 1
+  }
+)
 
-    Semester:
-    <input type="number" name="semester" required><br><br>
-
-    <button type="submit">Submit</button>
-</form>
-
-<br>
-<a href="/show">Show CSE 6th Semester Students</a>
-
-</body>
-</html>
-
-// server.js
-
-const express = require("express");
-const path = require("path");
-const { MongoClient } = require("mongodb");
-
-const app = express();
-app.use(express.urlencoded({ extended: true }));
-
-// MongoDB connection
-const client = new MongoClient("mongodb://127.0.0.1:27017");
-let students;
-
-async function connectDB() {
-    await client.connect();
-    const db = client.db("StudentssDB");
-    students = db.collection("students");
-    console.log("MongoDB connected");
-}
-connectDB();
-
-// Home page
-app.get("/", (req, res) => {
-    res.sendFile(path.join(__dirname, "index.html"));
-});
-
-// Insert student data
-app.post("/add", async (req, res) => {
-    await students.insertOne({
-        user_name: req.body.user_name,
-        branch: req.body.branch,
-        semester: Number(req.body.semester)
-    });
-
-    res.redirect("/show");
-});
-
-// GET: show CSE students of 6th semester
-app.get("/show", async (req, res) => {
-    const data = await students.find({
-        branch: "CSE",
-        semester: 6
-    }).toArray();
-
-    let html = `<h2>CSE Students - 6th Semester</h2><ul>`;
-
-    data.forEach(s => {
-        html += `<li>
-            ${s.user_name} | ${s.branch} | Semester: ${s.semester}
-        </li>`;
-    });
-
-    html += `</ul><br><a href="/">Back</a>`;
-    res.send(html);
-});
-
-// Server
-app.listen(3000, () => {
-    console.log("Server running at http://localhost:3000");
-});
+db.movies.find(
+  {
+    director_name: "Ram"
+  },
+  {
+    _id: 0,
+    actor_name: 1,
+    type: 1
+  }
+)

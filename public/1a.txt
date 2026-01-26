@@ -1,0 +1,87 @@
+CREATE DATABASE sailor_db;
+USE sailor_db;
+
+
+CREATE TABLE Sailors (
+    Sid INT PRIMARY KEY,
+    Sname VARCHAR(30),
+    Rating INT,
+    Age INT
+);
+
+
+CREATE TABLE Boats (
+    Bid INT PRIMARY KEY,
+    Bname VARCHAR(30),
+    Colour VARCHAR(20)
+);
+
+
+
+CREATE TABLE Reserves (
+    Sid INT,
+    Bid INT,
+    day DATE,
+    PRIMARY KEY (Sid, Bid, day),
+    FOREIGN KEY (Sid) REFERENCES Sailors(Sid),
+    FOREIGN KEY (Bid) REFERENCES Boats(Bid)
+);
+
+
+
+INSERT INTO Sailors VALUES
+(1,'Ravi',5,25),
+(2,'Amit',4,30),
+(3,'Neha',3,22),
+(4,'Priya',5,28),
+(5,'Kiran',2,35);
+
+
+
+INSERT INTO Boats VALUES
+(101,'SeaQueen','Red'),
+(102,'WaveRider','Green'),
+(103,'OceanStar','Blue'),
+(104,'BluePearl','Blue'),
+(105,'RedDragon','Red');
+
+
+
+INSERT INTO Reserves VALUES
+(1,101,'2024-01-10'),
+(1,102,'2024-01-12'),
+(2,103,'2024-01-11'),
+(3,105,'2024-01-13'),
+(4,101,'2024-01-14');
+
+
+i 
+SELECT Sname
+FROM Sailors
+WHERE Sid IN (
+    SELECT Sid
+    FROM Reserves
+);
+
+
+
+2 
+SELECT DISTINCT Sid
+FROM Reserves
+WHERE Bid IN (
+    SELECT Bid
+    FROM Boats
+    WHERE Colour = 'Red' OR Colour = 'Green'
+);
+
+
+3
+SELECT Sid
+FROM Sailors
+WHERE Sid NOT IN (
+    SELECT Sid
+    FROM Reserves
+);
+
+
+

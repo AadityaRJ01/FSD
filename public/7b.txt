@@ -1,128 +1,140 @@
-// index.html
-<!DOCTYPE html>
-<html>
-<head>
-    <title>Course Enrollment</title>
-</head>
-<body>
+use movieDB
 
-<h2>Course Enrollment Form</h2>
-
-<form action="/add" method="post">
-    Student ID:
-    <input type="text" name="student_id" required><br><br>
-
-    Name:
-    <input type="text" name="name" required><br><br>
-
-    Course Name:
-    <input type="text" name="course_name" required><br><br>
-
-    Duration:
-    <input type="text" name="duration" required><br><br>
-
-    Status:
-    <input type="text" name="status" value="active"><br><br>
-
-    <button type="submit">Submit</button>
-</form>
-
-<hr>
-
-<h2>Complete Enrollment</h2>
-
-<form action="/complete" method="get">
-    Student ID:
-    <input type="text" name="student_id"><br><br>
-
-    OR Course Name:
-    <input type="text" name="course_name"><br><br>
-
-    <button type="submit">Mark Completed</button>
-</form>
-
-<br>
-<a href="/active">Show Active Enrollments</a>
-
-</body>
-</html>
+db.createCollection("movies")
 
 
-// server.js
+db.movies.insertMany([
+  {
+    actor_id: 1,
+    actor_name: "John",
+    actor_birthdate: "1985-05-10",
+    director_id: 101,
+    director_name: "Ram",
+    director_birthdate: "1970-08-15",
+    film_title: "Dark City",
+    year_of_production: 2018,
+    type: "Thriller"
+  },
+  {
+    actor_id: 2,
+    actor_name: "John",
+    actor_birthdate: "1985-05-10",
+    director_id: 102,
+    director_name: "Sam",
+    director_birthdate: "1968-03-20",
+    film_title: "Fun Days",
+    year_of_production: 2017,
+    type: "Comedy"
+  },
+  {
+    actor_id: 3,
+    actor_name: "John",
+    actor_birthdate: "1985-05-10",
+    director_id: 103,
+    director_name: "Ravi",
+    director_birthdate: "1975-01-30",
+    film_title: "Night Run",
+    year_of_production: 2018,
+    type: "Action"
+  },
+  {
+    actor_id: 4,
+    actor_name: "Arjun",
+    actor_birthdate: "1980-11-25",
+    director_id: 101,
+    director_name: "Ram",
+    director_birthdate: "1970-08-15",
+    film_title: "Speed Chase",
+    year_of_production: 2018,
+    type: "Action"
+  },
+  {
+    actor_id: 5,
+    actor_name: "Karan",
+    actor_birthdate: "1990-09-14",
+    director_id: 104,
+    director_name: "Vijay",
+    director_birthdate: "1969-04-21",
+    film_title: "Family Time",
+    year_of_production: 2016,
+    type: "Drama"
+  },
+  {
+    actor_id: 6,
+    actor_name: "Amit",
+    actor_birthdate: "1982-07-22",
+    director_id: 101,
+    director_name: "Ram",
+    director_birthdate: "1970-08-15",
+    film_title: "Crazy Days",
+    year_of_production: 2018,
+    type: "Comedy"
+  },
+  {
+    actor_id: 7,
+    actor_name: "Suresh",
+    actor_birthdate: "1978-02-05",
+    director_id: 101,
+    director_name: "Ram",
+    director_birthdate: "1970-08-15",
+    film_title: "Love Birds",
+    year_of_production: 2018,
+    type: "Romance"
+  },
+  {
+    actor_id: 8,
+    actor_name: "Rohit",
+    actor_birthdate: "1988-06-18",
+    director_id: 105,
+    director_name: "Anil",
+    director_birthdate: "1965-12-10",
+    film_title: "Mission X",
+    year_of_production: 2019,
+    type: "Action"
+  },
+  {
+    actor_id: 9,
+    actor_name: "John",
+    actor_birthdate: "1985-05-10",
+    director_id: 106,
+    director_name: "Neeraj",
+    director_birthdate: "1974-05-05",
+    film_title: "Silent Road",
+    year_of_production: 2011,
+    type: "Thriller"
+  },
+  {
+    actor_id: 10,
+    actor_name: "Manoj",
+    actor_birthdate: "1987-10-12",
+    director_id: 101,
+    director_name: "Ram",
+    director_birthdate: "1970-08-15",
+    film_title: "Road Trip",
+    year_of_production: 2018,
+    type: "Drama"
+  }
+])
 
-const express = require("express");
-const path = require("path");
-const { MongoClient } = require("mongodb");
+db.movies.find(
+  {
+    actor_name: "John",
+    year_of_production: 2018
+  },
+  {
+    _id: 0,
+    film_title: 1,
+    year_of_production: 1
+  }
+)
 
-const app = express();
-app.use(express.urlencoded({ extended: true }));
-
-// MongoDB connection
-const client = new MongoClient("mongodb://127.0.0.1:27017");
-let enrollments;
-
-async function connectDB() {
-    await client.connect();
-    const db = client.db("CourseDB");
-    enrollments = db.collection("enrollments");
-    console.log("MongoDB connected");
-}
-connectDB();
-
-// Home page
-app.get("/", (req, res) => {
-    res.sendFile(path.join(__dirname, "index.html"));
-});
-
-// Add enrollment
-app.post("/add", async (req, res) => {
-    await enrollments.insertOne({
-        student_id: req.body.student_id,
-        name: req.body.name,
-        course_name: req.body.course_name,
-        duration: req.body.duration,
-        status: req.body.status
-    });
-
-    res.redirect("/active");
-});
-
-// GET: show all active enrollments
-app.get("/active", async (req, res) => {
-    const data = await enrollments.find({ status: "active" }).toArray();
-
-    let html = `<h2>Active Enrollments</h2><ul>`;
-
-    data.forEach(e => {
-        html += `<li>
-            ${e.student_id} | ${e.name} | ${e.course_name} | 
-            ${e.duration} | ${e.status}
-        </li>`;
-    });
-
-    html += `</ul><br><a href="/">Back</a>`;
-    res.send(html);
-});
-
-// PUT route (implemented as GET for exam simplicity)
-app.get("/complete", async (req, res) => {
-    const student_id = req.query.student_id;
-    const course_name = req.query.course_name;
-
-    await enrollments.updateOne(
-        {
-            $or: [
-                { student_id: student_id },
-                { course_name: course_name }
-            ]
-        },
-        { $set: { status: "completed" } }
-    );
-
-    res.send("Enrollment marked as completed <br><a href='/active'>View Active Enrollments</a>");
-});
-
-// Server
-app.listen(3000, () => {
-    console.log("Server running at http://localhost:3000");
-});
+db.movies.find(
+  {
+    director_name: "Ram"
+  },
+  {
+    _id: 0,
+    actor_name: 1,
+    type: 1
+  }
+)

@@ -1,0 +1,79 @@
+CREATE DATABASE supply_db;
+USE supply_db;
+
+CREATE TABLE Supplier (
+    Sid INT PRIMARY KEY,
+    Sname VARCHAR(30),
+    Address VARCHAR(50)
+);
+
+
+CREATE TABLE Part (
+    PID INT PRIMARY KEY,
+    Pname VARCHAR(30),
+    Color VARCHAR(20)
+);
+
+
+CREATE TABLE Shipment (
+    Sid INT,
+    PID INT,
+    Cost INT,
+    PRIMARY KEY (Sid, PID),
+    FOREIGN KEY (Sid) REFERENCES Supplier(Sid),
+    FOREIGN KEY (PID) REFERENCES Part(PID)
+);
+
+
+INSERT INTO Supplier VALUES
+(1,'S1','Bangalore'),
+(2,'S2','Delhi'),
+(3,'S3','Mumbai'),
+(4,'S4','Chennai'),
+(5,'S5','Hyderabad');
+
+
+INSERT INTO Part VALUES
+(101,'Bolt','Red'),
+(102,'Nut','Green'),
+(103,'Screw','Blue'),
+(104,'Washer','Green'),
+(105,'Pin','Black');
+
+
+INSERT INTO Shipment VALUES
+(1,101,500),
+(1,102,300),
+(2,103,400),
+(3,104,600),
+(3,105,700);
+
+
+
+1
+SELECT DISTINCT Sid
+FROM Shipment
+WHERE PID IN (
+    SELECT PID
+    FROM Part
+    WHERE Color = 'Green'
+);
+
+2
+SELECT Sname, COUNT(PID) AS Total_Parts
+FROM Supplier S, Shipment SH
+WHERE S.Sid = SH.Sid
+GROUP BY Sname;
+
+
+3
+UPDATE Part
+SET Color = 'Yellow'
+WHERE PID IN (
+    SELECT PID
+    FROM Shipment
+    WHERE Sid = 3
+);
+
+
+

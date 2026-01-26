@@ -1,101 +1,172 @@
-// index.html
+use restaurantDB
 
-<!DOCTYPE html>
-<html>
-<head>
-    <title>Employee Form</title>
-</head>
-<body>
+db.createCollection("restaurants")
 
-<h2>Enter Employee Details</h2>
+db.restaurants.insertMany([
+  {
+    id: 1,
+    name: "Punjabi Tadka",
+    address: {
+      building: "12A",
+      street: "MG Road",
+      area: "Bangalore",
+      pincode: 560001
+    },
+    cuisine: "North Indian Thali",
+    nearbyLandmarks: "Trinity Metro Station",
+    onlineDelivery: "Yes",
+    famousFor: "North Indian Thali"
+  },
+  {
+    id: 2,
+    name: "Annapurna",
+    address: {
+      building: "45",
+      street: "Jayanagar",
+      area: "Bangalore",
+      pincode: 560011
+    },
+    cuisine: "North Indian Thali",
+    nearbyLandmarks: "Jayanagar Metro",
+    onlineDelivery: "No",
+    famousFor: "Dal Makhani"
+  },
+  {
+    id: 3,
+    name: "Urban Punjab",
+    address: {
+      building: "22",
+      street: "Indiranagar",
+      area: "Bangalore",
+      pincode: 560038
+    },
+    cuisine: "North Indian Thali",
+    nearbyLandmarks: "100 Feet Road",
+    onlineDelivery: "Yes",
+    famousFor: "Butter Chicken"
+  },
+  {
+    id: 4,
+    name: "Spice Hub",
+    address: {
+      building: "8",
+      street: "Whitefield",
+      area: "Bangalore",
+      pincode: 560066
+    },
+    cuisine: "South Indian",
+    nearbyLandmarks: "ITPL",
+    onlineDelivery: "Yes",
+    famousFor: "Dosa"
+  },
+  {
+    id: 5,
+    name: "Little Italy",
+    address: {
+      building: "30",
+      street: "Church Street",
+      area: "Bangalore",
+      pincode: 560002
+    },
+    cuisine: "Italian",
+    nearbyLandmarks: "Brigade Road",
+    onlineDelivery: "Yes",
+    famousFor: "Pizza"
+  },
+  {
+    id: 6,
+    name: "Delhi Darbar",
+    address: {
+      building: "14",
+      street: "BTM Layout",
+      area: "Bangalore",
+      pincode: 560076
+    },
+    cuisine: "North Indian Thali",
+    nearbyLandmarks: "Silk Board",
+    onlineDelivery: "No",
+    famousFor: "Rajma Chawal"
+  },
+  {
+    id: 7,
+    name: "Taste of Rome",
+    address: {
+      building: "18",
+      street: "Koramangala",
+      area: "Bangalore",
+      pincode: 560034
+    },
+    cuisine: "Italian",
+    nearbyLandmarks: "Forum Mall",
+    onlineDelivery: "Yes",
+    famousFor: "Lasagna"
+  },
+  {
+    id: 8,
+    name: "Coastal Treat",
+    address: {
+      building: "5",
+      street: "Malleshwaram",
+      area: "Bangalore",
+      pincode: 560003
+    },
+    cuisine: "Seafood",
+    nearbyLandmarks: "Sankey Tank",
+    onlineDelivery: "No",
+    famousFor: "Fish Curry"
+  },
+  {
+    id: 9,
+    name: "Pasta Palace",
+    address: {
+      building: "50",
+      street: "HSR Layout",
+      area: "Bangalore",
+      pincode: 560102
+    },
+    cuisine: "Italian",
+    nearbyLandmarks: "Agara Lake",
+    onlineDelivery: "Yes",
+    famousFor: "Alfredo Pasta"
+  },
+  {
+    id: 10,
+    name: "Veg Delight",
+    address: {
+      building: "60",
+      street: "Rajajinagar",
+      area: "Bangalore",
+      pincode: 560010
+    },
+    cuisine: "North Indian",
+    nearbyLandmarks: "Orion Mall",
+    onlineDelivery: "Yes",
+    famousFor: "Paneer Butter Masala"
+  }
+])
 
-<form action="/add" method="post">
-    Name:
-    <input type="text" name="emp_name" required><br><br>
+db.restaurants.find(
+  {
+    "address.area": "Bangalore",
+    cuisine: "North Indian Thali"
+  },
+  {
+    _id: 0,
+    name: 1,
+    address: 1,
+    nearbyLandmarks: 1
+  }
+)
 
-    Email:
-    <input type="email" name="email" required><br><br>
-
-    Phone:
-    <input type="text" name="phone" required><br><br>
-
-    Hire Date:
-    <input type="date" name="hire_date" required><br><br>
-
-    Job Title:
-    <input type="text" name="job_title" required><br><br>
-
-    Salary:
-    <input type="number" name="salary" required><br><br>
-
-    <button type="submit">Submit</button>
-</form>
-
-<br>
-<a href="/show">Show Employees (Salary > 50000)</a>
-
-</body>
-</html>
-
-
-// server.js
-
-const express = require("express");
-const path = require("path");
-const { MongoClient } = require("mongodb");
-
-const app = express();
-app.use(express.urlencoded({ extended: true }));
-
-// MongoDB connection
-const client = new MongoClient("mongodb://127.0.0.1:27017");
-let employee;
-
-async function connectDB() {
-    await client.connect();
-    const db = client.db("HR");          // Database: HR
-    employee = db.collection("employees"); // Collection: employees
-    console.log("MongoDB connected");
-}
-connectDB();
-
-// Home page
-app.get("/", (req, res) => {
-    res.sendFile(path.join(__dirname, "index.html"));
-});
-
-// Insert employee data
-app.post("/add", async (req, res) => {
-    await employee.insertOne({
-        emp_name: req.body.emp_name,
-        email: req.body.email,
-        phone: req.body.phone,
-        hire_date: req.body.hire_date,
-        job_title: req.body.job_title,
-        salary: Number(req.body.salary)
-    });
-
-    res.redirect("/show");
-});
-
-// Show employees with salary > 50000
-app.get("/show", async (req, res) => {
-    const data = await employee.find({ salary: { $gt: 50000 } }).toArray();
-
-    let html = `<h2>Employees with Salary > 50000</h2><ul>`;
-
-    data.forEach(e => {
-        html += `<li>
-            ${e.emp_name} | ${e.email} | ${e.phone} | 
-            ${e.hire_date} | ${e.job_title} | ${e.salary}
-        </li>`;
-    });
-
-    html += `</ul><br><a href="/">Back</a>`;
-    res.send(html);
-});
-
-// Server
-app.listen(3000, () => {
-    console.log("Server running at http://localhost:3000");
-});
+db.restaurants.find(
+  {
+    "address.area": "Bangalore",
+    onlineDelivery: "Yes"
+  },
+  {
+    _id: 0,
+    name: 1,
+    address: 1,
+    famousFor: 1
+  }
+)

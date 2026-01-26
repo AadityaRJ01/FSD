@@ -1,121 +1,155 @@
-// index.html
-<!DOCTYPE html>
-<html>
-<head>
-    <title>Internship Tracking System</title>
-</head>
-<body>
+use touristDB
 
-<h2>Add Internship Details</h2>
+db.createCollection("tourist_places")
 
-<form action="/add" method="post">
-    Student ID:
-    <input type="text" name="student_id" required><br><br>
+db.tourist_places.insertMany([
+  {
+    id: 1,
+    place: "Bangalore",
+    address: { state: "Karnataka" },
+    touristAttractions: ["Lalbagh", "Cubbon Park"],
+    bestTimeToVisit: "October to February",
+    modesOfTransport: {
+      airport: "Kempegowda International Airport",
+      railway: "Bangalore City Railway Station"
+    },
+    accommodation: "Hotels",
+    food: "Masala Dosa"
+  },
+  {
+    id: 2,
+    place: "Mysore",
+    address: { state: "Karnataka" },
+    touristAttractions: ["Mysore Palace", "Chamundi Hills"],
+    bestTimeToVisit: "October to March",
+    modesOfTransport: {
+      airport: "Mysore Airport",
+      railway: "Mysore Junction"
+    },
+    accommodation: "Hotels",
+    food: "Mysore Pak"
+  },
+  {
+    id: 3,
+    place: "Hampi",
+    address: { state: "Karnataka" },
+    touristAttractions: ["Stone Chariot", "Virupaksha Temple"],
+    bestTimeToVisit: "November to February",
+    modesOfTransport: {
+      airport: "Hubli Airport",
+      railway: "Hospet Junction"
+    },
+    accommodation: "Guest Houses",
+    food: "South Indian Meals"
+  },
+  {
+    id: 4,
+    place: "Udupi",
+    address: { state: "Karnataka" },
+    touristAttractions: ["Krishna Temple", "Malpe Beach"],
+    bestTimeToVisit: "October to March",
+    modesOfTransport: {
+      airport: "Mangalore Airport",
+      railway: "Udupi Station"
+    },
+    accommodation: "Hotels",
+    food: "Udupi Meals"
+  },
+  {
+    id: 5,
+    place: "Gokarna",
+    address: { state: "Karnataka" },
+    touristAttractions: ["Om Beach", "Mahabaleshwar Temple"],
+    bestTimeToVisit: "October to February",
+    modesOfTransport: {
+      airport: "Goa Airport",
+      railway: "Gokarna Road"
+    },
+    accommodation: "Beach Resorts",
+    food: "Seafood"
+  },
+  {
+    id: 6,
+    place: "Munnar",
+    address: { state: "Kerala" },
+    touristAttractions: ["Tea Gardens", "Eravikulam National Park"],
+    bestTimeToVisit: "September to March",
+    modesOfTransport: {
+      airport: "Cochin International Airport",
+      railway: "Aluva Station"
+    },
+    accommodation: "Resorts",
+    food: "Kerala Sadya"
+  },
+  {
+    id: 7,
+    place: "Alleppey",
+    address: { state: "Kerala" },
+    touristAttractions: ["Backwaters", "Houseboats"],
+    bestTimeToVisit: "November to February",
+    modesOfTransport: {
+      airport: "Cochin Airport",
+      railway: "Alleppey Station"
+    },
+    accommodation: "Houseboats",
+    food: "Seafood"
+  },
+  {
+    id: 8,
+    place: "Kochi",
+    address: { state: "Kerala" },
+    touristAttractions: ["Fort Kochi", "Chinese Fishing Nets"],
+    bestTimeToVisit: "October to March",
+    modesOfTransport: {
+      airport: "Cochin International Airport",
+      railway: "Ernakulam Junction"
+    },
+    accommodation: "Hotels",
+    food: "Appam and Stew"
+  },
+  {
+    id: 9,
+    place: "Wayanad",
+    address: { state: "Kerala" },
+    touristAttractions: ["Edakkal Caves", "Banasura Dam"],
+    bestTimeToVisit: "October to May",
+    modesOfTransport: {
+      airport: "Calicut Airport",
+      railway: "Kozhikode Station"
+    },
+    accommodation: "Resorts",
+    food: "Malabar Cuisine"
+  },
+  {
+    id: 10,
+    place: "Ooty",
+    address: { state: "Tamil Nadu" },
+    touristAttractions: ["Botanical Garden", "Ooty Lake"],
+    bestTimeToVisit: "April to June",
+    modesOfTransport: {
+      airport: "Coimbatore Airport",
+      railway: "Ooty Station"
+    },
+    accommodation: "Hotels",
+    food: "Homemade Chocolates"
+  }
+])
 
-    Name:
-    <input type="text" name="name" required><br><br>
 
-    Company:
-    <input type="text" name="company" required><br><br>
+db.tourist_places.find(
+  { "address.state": "Karnataka" },
+  {
+    _id: 0,
+    place: 1
+  }
+)
 
-    Duration:
-    <input type="text" name="duration" required><br><br>
-
-    Status:
-    <input type="text" name="status" value="Ongoing"><br><br>
-
-    <button type="submit">Submit</button>
-</form>
-
-<hr>
-
-<h2>Mark Internship Completed</h2>
-
-<form action="/update" method="get">
-    Student ID:
-    <input type="text" name="student_id" required><br><br>
-
-    <button type="submit">Mark Completed</button>
-</form>
-
-<br>
-<a href="/infosys">Show Infosys Interns</a>
-
-</body>
-</html>
-
-
-// server.js
-
-const express = require("express");
-const path = require("path");
-const { MongoClient } = require("mongodb");
-
-const app = express();
-app.use(express.urlencoded({ extended: true }));
-
-// MongoDB connection
-const client = new MongoClient("mongodb://127.0.0.1:27017");
-let internships;
-
-async function connectDB() {
-    await client.connect();
-    const db = client.db("InternshipDB");
-    internships = db.collection("internships");
-    console.log("MongoDB connected");
-}
-connectDB();
-
-// Home page
-app.get("/", (req, res) => {
-    res.sendFile(path.join(__dirname, "index.html"));
-});
-
-// Insert internship data
-app.post("/add", async (req, res) => {
-    await internships.insertOne({
-        student_id: req.body.student_id,
-        name: req.body.name,
-        company: req.body.company,
-        duration: req.body.duration,
-        status: req.body.status
-    });
-
-    res.redirect("/infosys");
-});
-
-// GET: show all students interning at Infosys
-app.get("/infosys", async (req, res) => {
-    const data = await internships.find({ company: "Infosys" }).toArray();
-
-    let html = `<h2>Infosys Interns</h2><ul>`;
-
-    data.forEach(i => {
-        html += `<li>
-            ${i.student_id} | ${i.name} | ${i.company} | 
-            ${i.duration} | ${i.status}
-        </li>`;
-    });
-
-    html += `</ul><br><a href="/">Back</a>`;
-    res.send(html);
-});
-
-// PUT route (status update → Completed)
-app.get("/update", async (req, res) => {
-    const student_id = req.query.student_id;
-
-    await internships.updateOne(
-        { student_id: student_id },
-        { $set: { status: "Completed" } }
-    );
-
-    res.send("Internship marked as Completed <br><a href='/infosys'>View Infosys Interns</a>");
-});
-
-// Server
-app.listen(3000, () => {
-    console.log("Server running at http://localhost:3000");
-});
-
+db.tourist_places.find(
+  { "address.state": "Kerala" },
+  {
+    _id: 0,
+    place: 1,
+    touristAttractions: 1
+  }
+)
 

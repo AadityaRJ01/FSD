@@ -1,118 +1,171 @@
-// index.html
+use restaurantDB
 
-<!DOCTYPE html>
-<html>
-<head>
-    <title>Student Exam Fee</title>
-</head>
-<body>
+db.createCollection("restaurants")
 
-<h2>Enter Student Details</h2>
+db.restaurants.insertMany([
+  {
+    id: 1,
+    name: "Punjabi Tadka",
+    address: {
+      building: "12A",
+      street: "MG Road",
+      area: "Bangalore",
+      pincode: 560001
+    },
+    cuisine: "North Indian Thali",
+    nearbyLandmarks: "Trinity Metro Station",
+    onlineDelivery: "Yes",
+    famousFor: "North Indian Thali"
+  },
+  {
+    id: 2,
+    name: "Annapurna",
+    address: {
+      building: "45",
+      street: "Jayanagar",
+      area: "Bangalore",
+      pincode: 560011
+    },
+    cuisine: "North Indian Thali",
+    nearbyLandmarks: "Jayanagar Metro",
+    onlineDelivery: "No",
+    famousFor: "Dal Makhani"
+  },
+  {
+    id: 3,
+    name: "Urban Punjab",
+    address: {
+      building: "22",
+      street: "Indiranagar",
+      area: "Bangalore",
+      pincode: 560038
+    },
+    cuisine: "North Indian Thali",
+    nearbyLandmarks: "100 Feet Road",
+    onlineDelivery: "Yes",
+    famousFor: "Butter Chicken"
+  },
+  {
+    id: 4,
+    name: "Delhi Darbar",
+    address: {
+      building: "14",
+      street: "BTM Layout",
+      area: "Bangalore",
+      pincode: 560076
+    },
+    cuisine: "North Indian Thali",
+    nearbyLandmarks: "Silk Board",
+    onlineDelivery: "No",
+    famousFor: "Rajma Chawal"
+  },
+  {
+    id: 5,
+    name: "Little Italy",
+    address: {
+      building: "30",
+      street: "Church Street",
+      area: "Bangalore",
+      pincode: 560002
+    },
+    cuisine: "Italian",
+    nearbyLandmarks: "Brigade Road",
+    onlineDelivery: "Yes",
+    famousFor: "Pizza"
+  },
+  {
+    id: 6,
+    name: "Taste of Rome",
+    address: {
+      building: "18",
+      street: "Koramangala",
+      area: "Bangalore",
+      pincode: 560034
+    },
+    cuisine: "Italian",
+    nearbyLandmarks: "Forum Mall",
+    onlineDelivery: "Yes",
+    famousFor: "Lasagna"
+  },
+  {
+    id: 7,
+    name: "Spice Hub",
+    address: {
+      building: "8",
+      street: "Whitefield",
+      area: "Bangalore",
+      pincode: 560066
+    },
+    cuisine: "South Indian",
+    nearbyLandmarks: "ITPL",
+    onlineDelivery: "Yes",
+    famousFor: "Dosa"
+  },
+  {
+    id: 8,
+    name: "Coastal Treat",
+    address: {
+      building: "5",
+      street: "Malleshwaram",
+      area: "Bangalore",
+      pincode: 560003
+    },
+    cuisine: "Seafood",
+    nearbyLandmarks: "Sankey Tank",
+    onlineDelivery: "No",
+    famousFor: "Fish Curry"
+  },
+  {
+    id: 9,
+    name: "Pasta Palace",
+    address: {
+      building: "50",
+      street: "HSR Layout",
+      area: "Bangalore",
+      pincode: 560102
+    },
+    cuisine: "Italian",
+    nearbyLandmarks: "Agara Lake",
+    onlineDelivery: "Yes",
+    famousFor: "Alfredo Pasta"
+  },
+  {
+    id: 10,
+    name: "Veg Delight",
+    address: {
+      building: "60",
+      street: "Rajajinagar",
+      area: "Bangalore",
+      pincode: 560010
+    },
+    cuisine: "North Indian",
+    nearbyLandmarks: "Orion Mall",
+    onlineDelivery: "Yes",
+    famousFor: "Paneer Butter Masala"
+  }
+])
 
-<form action="/add" method="post">
-    Name:
-    <input type="text" name="name" required><br><br>
+db.restaurants.find(
+  {
+    "address.area": "Bangalore",
+    cuisine: "North Indian Thali"
+  },
+  {
+    _id: 0,
+    name: 1,
+    address: 1,
+    nearbyLandmarks: 1
+  }
+)
 
-    USN:
-    <input type="text" name="usn" required><br><br>
-
-    Semester:
-    <input type="text" name="sem" required><br><br>
-
-    Pay fee:
-    <input type="number" name="exam_fee"><br><br>
-
-    <button type="submit">Submit</button>
-</form>
-
-<br>
-<a href="/show">Show All Students</a>
-
-</body>
-</html>
-
-
-// server.js
-
-const express = require("express");
-const { MongoClient } = require("mongodb");
-
-const app = express();
-app.use(express.urlencoded({ extended: true }));
-
-// MongoDB connection
-const url = "mongodb://127.0.0.1:27017";
-const client = new MongoClient(url);
-
-let db, students;
-
-async function connectDB() {
-    await client.connect();
-    db = client.db("college");
-    students = db.collection("students");
-    console.log("MongoDB Connected");
-}
-connectDB();
-
-// Home page
-app.get("/", (req, res) => {
-    res.sendFile(__dirname + "/index.html");
-});
-
-// Insert student data
-app.post("/add", async (req, res) => {
-    const data = {
-        name: req.body.name,
-        usn: req.body.usn,
-        sem: req.body.sem,
-        exam_fee: Number(req.body.exam_fee)
-    };
-
-    await students.insertOne(data);
-    res.redirect("/show");
-});
-
-// Show all students
-app.get("/show", async (req, res) => {
-    const data = await students.find().toArray();
-
-    let html = `<h2>Student Details</h2>
-    <table border="1">
-    <tr>
-        <th>Name</th>
-        <th>USN</th>
-        <th>Sem</th>
-        <th>Exam Fee</th>
-    </tr>`;
-
-    data.forEach(s => {
-        html += `
-        <tr>
-            <td>${s.name}</td>
-            <td>${s.usn}</td>
-            <td>${s.sem}</td>
-            <td>${s.exam_fee}</td>
-        </tr>`;
-    });
-
-    html += `</table>
-    <br>
-    <a href="/delete">Delete Unpaid Students</a>
-    <br><br>
-    <a href="/">Back</a>`;
-
-    res.send(html);
-});
-
-// Delete students who have not paid exam fee
-app.get("/delete", async (req, res) => {
-    await students.deleteMany({
-        $or: [{ exam_fee: 0 }, { exam_fee: null }]
-    });
-    res.send("Unpaid students deleted successfully <br><a href='/show'>View Data</a>");
-});
-
-// Server
-app.listen(3000, () => {
-    console.log("Server running on http://localhost:3000");
-});
+db.restaurants.find(
+  {
+    "address.area": "Bangalore"
+  },
+  {
+    _id: 0,
+    name: 1,
+    address: 1,
+    famousFor: 1
+  }
+)

@@ -1,0 +1,64 @@
+CREATE TABLE Department (
+    Dnumber INT PRIMARY KEY,
+    Dname VARCHAR(30),
+    MgrSSN INT,
+    MgrStartDate DATE
+);
+
+CREATE TABLE Employee (
+    SSN INT PRIMARY KEY,
+    Fname VARCHAR(20),
+    Lname VARCHAR(20),
+    Addrs VARCHAR(50),
+    Sex CHAR(1),
+    Salary INT,
+    SuperSSN INT,
+    Dno INT,
+    FOREIGN KEY (Dno) REFERENCES Department(Dnumber)
+);
+
+CREATE TABLE Dependent (
+    Dname VARCHAR(20),
+    ESSN INT,
+    PRIMARY KEY (Dname, ESSN),
+    FOREIGN KEY (ESSN) REFERENCES Employee(SSN)
+);
+
+INSERT INTO Department VALUES
+(1,'Tech Support',101,'2020-01-01'),
+(2,'HR',102,'2019-02-01'),
+(3,'Finance',103,'2021-03-01'),
+(4,'Research Tech',104,'2018-04-01'),
+(5,'Sales',105,'2022-05-01');
+
+INSERT INTO Employee VALUES
+(101,'Ravi','K','Bangalore','M',60000,NULL,1),
+(102,'Amit','S','Delhi','M',55000,101,2),
+(103,'Neha','R','Mumbai','F',70000,101,3),
+(104,'Priya','P','Chennai','F',80000,102,4),
+(105,'Kiran','M','Hyderabad','M',50000,102,1);
+
+INSERT INTO Dependent VALUES
+('Anu',101),
+('Riya',102),
+('Aman',102),
+('Sita',104),
+('Karan',105);
+
+
+
+SELECT D.Dname, AVG(E.Salary) AS Avg_Salary
+FROM Department D, Employee E
+WHERE D.Dnumber = E.Dno
+GROUP BY D.Dname;
+
+
+SELECT DISTINCT E.Fname, E.Lname
+FROM Employee E, Department D, Dependent DP
+WHERE E.SSN = D.MgrSSN
+AND E.SSN = DP.ESSN;
+
+
+SELECT *
+FROM Department
+WHERE Dname LIKE '%tech%';
